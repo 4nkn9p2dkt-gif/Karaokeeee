@@ -401,6 +401,7 @@ body.tv #tvBar{display:flex!important}
 #tvCtl button{min-height:44px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:600;z-index:90;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:90vw;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 #toast{visibility:hidden}
+#ver{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom));font:500 11px Inter,sans-serif;color:rgba(246,244,251,.28);z-index:95;pointer-events:none;letter-spacing:.02em}
 #toast.on{transform:translate(-50%,0);visibility:visible}
 body.tv #empty .dim{display:none}
 .chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -419,6 +420,7 @@ body.tv #empty .dim{display:none}
 #gList em{display:block;font-style:normal;color:var(--dim);font-size:13px}
 </style>
 <div id="toast"></div>
+<div id="ver">v1.7 · 19/12 10:21</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Pontuar</button><button id="tvExit">Sair da TV</button></div>
 <section id="guest" hidden>
   <div class="wrap">
@@ -867,12 +869,14 @@ function guestMode(room){
     if(!name||!song)return;
     try{localStorage.setItem('kname',name)}catch(e){}
     const b=$('#gSend');b.disabled=true;$('#gMsg').textContent='Enviando…';$('#gMsg').style.color='';
-    try{
-      const r=await fetch(NTFY+room,{method:'POST',body:JSON.stringify({t:'req',id:uid(),names:[name,partner].filter(Boolean),song,link})});
-      if(!r.ok)throw new Error(r.status);
+    const body=JSON.stringify({t:'req',id:uid(),names:[name,partner].filter(Boolean),song,link});
+    let detail='';
+    const ok=async(f)=>{try{const r=await f();if(r.ok)return true;detail='erro '+r.status;return false}catch(err){detail=err.message||String(err);return false}};
+    const sent=await ok(()=>fetch(NTFY+room,{method:'POST',body}))||await ok(()=>fetch(NTFY+room+'/publish?message='+encodeURIComponent(body)));
+    if(sent){
       $('#gMsg').textContent='Pedido enviado! Fique de olho na fila 🎤';$('#gMsg').style.color='var(--mint)';
       $('#gSong').value='';$('#gLink').value='';$('#gPartner').value='';
-    }catch(err){$('#gMsg').textContent='Não foi. Confira a internet e tente de novo.';$('#gMsg').style.color='var(--acc)'}
+    }else{$('#gMsg').textContent='Não foi ('+detail+'). Tente de novo ou abra ntfy.sh no navegador para ver se o serviço abre aí.';$('#gMsg').style.color='var(--acc)'}
     setTimeout(()=>b.disabled=false,2500);
   };
   let lastT=0;
