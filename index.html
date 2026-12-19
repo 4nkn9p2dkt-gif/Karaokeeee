@@ -442,7 +442,7 @@ body.tv #empty .dim{display:none}
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
 <div id="toast"></div>
-<div id="ver">v2.7 · 19/12 13:50</div>
+<div id="ver">v2.8 · 19/12 13:55</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -753,7 +753,8 @@ input[type=text]::placeholder{color:#a78bba}
   <div class="box">
     <h2>🎚️ Dificuldade</h2>
     <div class="levels" id="levelsBox"></div>
-    <div style="margin-top:14px" class="toggle"><input type="checkbox" id="weighted"><label for="weighted">Pontos pela dificuldade: 🟢 fácil vale 1, 🟡 médio vale 2, 🔴 difícil vale 3</label></div>
+    <div style="margin-top:14px" class="toggle"><input type="checkbox" id="singleOnly"><label for="singleOnly">Só palavras únicas (ex.: <b>dançar</b>, <b>girafa</b>), sem frases como <b>comer espaguete</b></label></div>
+    <div style="margin-top:10px" class="toggle"><input type="checkbox" id="weighted"><label for="weighted">Pontos pela dificuldade: 🟢 fácil vale 1, 🟡 médio vale 2, 🔴 difícil vale 3</label></div>
   </div>
 
   <div class="box">
@@ -924,7 +925,9 @@ function difficultyOf(w,themeId){
 }
 const DIFF=new Map();THEMES.forEach(t=>t.list.forEach(w=>DIFF.set(w,difficultyOf(w,t.id))));
 const LEVELS={1:{name:'Fácil',emoji:'🟢',color:'#22c55e'},2:{name:'Médio',emoji:'🟡',color:'#f5b400'},3:{name:'Difícil',emoji:'🔴',color:'#ff3b6b'}};
-function themeCount(t){return t.list.filter(w=>S.levels.includes(DIFF.get(w))).length}
+function isSingle(w){return !/\s/.test(w.trim())}
+function allowed(w){return (!S.singleOnly||isSingle(w))}
+function themeCount(t){return t.list.filter(w=>allowed(w)&&S.levels.includes(DIFF.get(w))).length}
 
 
 /* =================== UTIL =================== */
@@ -953,7 +956,7 @@ async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigat
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G)keepAwake()});
 
 /* =================== CONFIGURAÇÃO =================== */
-const DEF={mode:'ind',players:[],teamCount:2,teamNames:['Equipe Vermelha','Equipe Azul','Equipe Verde','Equipe Amarela','Equipe Roxa','Equipe Laranja'],themes:THEMES.map(t=>t.id),time:60,wordMode:'one',skips:1,rounds:3,showTheme:true,levels:[1,2],weighted:false};
+const DEF={mode:'ind',players:[],teamCount:2,teamNames:['Equipe Vermelha','Equipe Azul','Equipe Verde','Equipe Amarela','Equipe Roxa','Equipe Laranja'],themes:THEMES.map(t=>t.id),time:60,wordMode:'one',skips:1,rounds:3,showTheme:true,levels:[1,2],weighted:false,singleOnly:false};
 let S=Object.assign({},DEF,store.get('setup',{}));
 S.themes=S.themes.filter(id=>THEME_BY_ID[id]);
 if(!Array.isArray(S.levels))S.levels=[1,2];S.levels=S.levels.filter(l=>LEVELS[l]);
@@ -999,9 +1002,9 @@ function renderSetup(){
   $('themesBox').innerHTML=THEMES.map(t=>`<button class="theme ${S.themes.includes(t.id)?'on':''}" data-th="${t.id}"><span class="e">${t.emoji}</span><span>${t.name}<small>${themeCount(t)} palavras</small></span></button>`).join('');
   document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const id=b.dataset.th;S.themes=S.themes.includes(id)?S.themes.filter(x=>x!==id):[...S.themes,id];renderSetup()});
   $('selWords').textContent=S.themes.reduce((s,id)=>s+themeCount(THEME_BY_ID[id]),0).toLocaleString('pt-BR');
-  $('levelsBox').innerHTML=[1,2,3].map(l=>{const n=S.themes.reduce((s,id)=>s+THEME_BY_ID[id].list.filter(w=>DIFF.get(w)===l).length,0);return `<button class="lvl ${S.levels.includes(l)?'on':''}" data-lv="${l}"><span class="e">${LEVELS[l].emoji}</span>${LEVELS[l].name}<small>${n.toLocaleString('pt-BR')} palavras</small></button>`}).join('');
+  $('levelsBox').innerHTML=[1,2,3].map(l=>{const n=S.themes.reduce((s,id)=>s+THEME_BY_ID[id].list.filter(w=>allowed(w)&&DIFF.get(w)===l).length,0);return `<button class="lvl ${S.levels.includes(l)?'on':''}" data-lv="${l}"><span class="e">${LEVELS[l].emoji}</span>${LEVELS[l].name}<small>${n.toLocaleString('pt-BR')} palavras</small></button>`}).join('');
   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const l=+b.dataset.lv;S.levels=S.levels.includes(l)?S.levels.filter(x=>x!==l):[...S.levels,l].sort();renderSetup()});
-  $('weighted').checked=S.weighted;
+  $('weighted').checked=S.weighted;$('singleOnly').checked=S.singleOnly;
   save();
 }
 $('totalWords').textContent=THEMES.reduce((s,t)=>s+t.list.length,0).toLocaleString('pt-BR');
@@ -1016,6 +1019,7 @@ $('allT').onclick=()=>{S.themes=THEMES.map(t=>t.id);renderSetup()};
 $('noneT').onclick=()=>{S.themes=[];renderSetup()};
 $('showTheme').onchange=e=>{S.showTheme=e.target.checked;save()};
 $('weighted').onchange=e=>{S.weighted=e.target.checked;save()};
+$('singleOnly').onchange=e=>{S.singleOnly=e.target.checked;renderSetup()};
 
 /* =================== JOGO =================== */
 let G=null,T=null,timerId=null;
@@ -1023,7 +1027,7 @@ function pointsFor(w){return S.weighted?DIFF.get(w):1}
 
 function buildDeck(){
   let used=new Set(store.get('used',[]));
-  let all=[];S.themes.forEach(id=>THEME_BY_ID[id].list.forEach(w=>{if(S.levels.includes(DIFF.get(w)))all.push({w,t:id})}));
+  let all=[];S.themes.forEach(id=>THEME_BY_ID[id].list.forEach(w=>{if(allowed(w)&&S.levels.includes(DIFF.get(w)))all.push({w,t:id})}));
   let fresh=all.filter(o=>!used.has(o.w));
   if(fresh.length<40){ // quase tudo já saiu: recomeça o histórico
     const keep=new Set(all.map(o=>o.w));store.set('used',[...used].filter(w=>!keep.has(w)));fresh=all}
