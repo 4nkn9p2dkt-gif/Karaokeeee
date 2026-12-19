@@ -74,7 +74,7 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 12px}
 </header>
 
 <style>
-#vid{flex:1;display:flex;flex-direction:column;padding:4px 10px 16px 20px;gap:10px}
+#vid{flex:1;display:flex;flex-direction:column;padding:14px 10px 16px 20px;gap:10px}
 .srow{display:flex;gap:8px}
 .srow input{flex:1}
 #player{flex:1;background:#05060c;border-radius:var(--r);overflow:hidden;position:relative;min-height:220px;border:1px solid var(--line)}
@@ -89,7 +89,7 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 12px}
 .msg{grid-column:1/-1;padding:30px;color:var(--dim);text-align:center}
 .msg a{color:var(--mint)}
 details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
-#side{width:350px;flex:none;overflow-y:auto;padding:4px 20px 16px 6px;display:flex;flex-direction:column;gap:12px}
+#side{width:364px;flex:none;overflow-y:auto;padding:14px 20px 20px 16px;display:flex;flex-direction:column;gap:12px}
 #now{font:700 34px/1.08 Outfit,sans-serif;letter-spacing:-.5px;overflow-wrap:anywhere}
 #now.grad{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill{display:inline-flex;gap:8px;align-items:flex-start;margin-top:12px;background:rgba(245,198,107,.12);border:1px solid rgba(245,198,107,.35);color:var(--gold);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:500;line-height:1.35}
@@ -152,7 +152,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
 </section>
 
 <style>
-.scroll{flex:1;overflow-y:auto;padding:4px 20px 30px}
+.scroll{flex:1;overflow-y:auto;padding:14px 20px 30px}
 .wrap{max-width:900px;margin:0 auto;display:grid;gap:14px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
 .row{display:flex;gap:8px}
@@ -460,7 +460,7 @@ body.tv #empty .dim{display:none}
 </section>
 <div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v3.8 · 19/12 14:50</div>
+<div id="ver">v3.9 · 19/12 15:00</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -750,27 +750,29 @@ input[type=text]::placeholder{color:#a78bba}
 .stepper button.inf{width:auto;padding:0 14px;font-size:15px}
 .stepper button.inf.on{background:var(--acc);box-shadow:0 4px 0 var(--accd)}
 /* ===== cabe na tela do iPad, sem rolar, durante o jogo ===== */
-html,body{height:100%}
-#pass,#word,#play,#guess,#result,#end{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px 18px 16px;gap:10px}
-.center{min-height:0;gap:clamp(8px,1.8vh,16px)}
-.ringwrap{width:min(62vw,280px,30vh)}
-.timer{font-size:clamp(44px,min(17vw,11vh),120px)}
-.name{font-size:clamp(34px,min(11vw,9vh),96px)}
-.who{font-size:clamp(17px,2.6vh,22px)}
-.btn.huge{padding:clamp(12px,2.3vh,24px);font-size:clamp(19px,3vh,27px)}
-.btn.big{padding:clamp(11px,2vh,20px);font-size:clamp(17px,2.6vh,22px)}
-.actions{gap:clamp(8px,1.6vh,14px)}
-.wordcard{padding:clamp(16px,3.6vh,38px) 22px}
-.wordcard .w{font-size:clamp(32px,min(10vw,9vh),86px);margin-top:clamp(8px,1.6vh,16px)}
-.hidden-card{padding:clamp(12px,2.4vh,26px) 20px;font-size:clamp(16px,2.4vh,20px)}
-.warn{padding:10px 16px;font-size:clamp(14px,2.2vh,17px)}
-.score{overflow:auto;max-height:28vh;flex:none}
-.srow{padding:clamp(6px,1.2vh,12px) 16px;font-size:clamp(16px,2.4vh,19px)}
-#end .score{max-height:42vh}
-.guessers{overflow:auto;max-height:48vh}
-.list{overflow:auto;max-height:18vh}
-.result-word{font-size:clamp(28px,min(8vw,7vh),60px)}
-.trophy{font-size:clamp(56px,11vh,96px)}
+html,body{height:100%;overflow:hidden}
+.screen{min-height:0!important;height:100%;container-type:size}
+#setup{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+#pass,#word,#play,#guess,#result,#end{overflow:hidden;padding:14px 18px 18px;gap:12px}
+.screen>.center{flex:1 1 auto;min-height:0;gap:clamp(8px,2cqh,18px)}
+.screen>.score{flex:0 1 auto;min-height:0;overflow:auto}
+.screen>.actions{flex:none}
+.ringwrap{width:min(62cqw,280px,32cqh)}
+.timer{font-size:clamp(44px,min(17cqw,11cqh),120px)}
+.name{font-size:clamp(34px,min(11cqw,9cqh),96px)}
+.who{font-size:clamp(17px,2.6cqh,22px)}
+.btn.huge{padding:clamp(12px,2.3cqh,24px);font-size:clamp(19px,3cqh,27px)}
+.btn.big{padding:clamp(11px,2cqh,20px);font-size:clamp(17px,2.6cqh,22px)}
+.actions{gap:clamp(8px,1.6cqh,14px)}
+.wordcard{padding:clamp(16px,3.6cqh,38px) 22px}
+.wordcard .w{font-size:clamp(32px,min(10cqw,9cqh),86px);margin-top:clamp(8px,1.6cqh,16px)}
+.hidden-card{padding:clamp(12px,2.4cqh,26px) 20px;font-size:clamp(16px,2.4cqh,20px)}
+.warn{padding:10px 16px;font-size:clamp(14px,2.2cqh,17px)}
+.srow{padding:clamp(6px,1.2cqh,12px) 16px;font-size:clamp(16px,2.4cqh,19px)}
+.guessers{overflow:auto;max-height:48cqh}
+.list{overflow:auto;max-height:18cqh}
+.result-word{font-size:clamp(28px,min(8cqw,7cqh),60px)}
+.trophy{font-size:clamp(56px,11cqh,96px)}
 /* janela de confirmação própria (sem aviso do navegador) */
 #askBox{position:fixed;inset:0;z-index:80;background:rgba(20,6,45,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
 #askBox.on{display:flex;animation:pop .25s ease}
