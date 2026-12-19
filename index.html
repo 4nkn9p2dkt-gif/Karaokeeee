@@ -420,7 +420,7 @@ body.tv #empty .dim{display:none}
 #gList em{display:block;font-style:normal;color:var(--dim);font-size:13px}
 </style>
 <div id="toast"></div>
-<div id="ver">v1.7 · 19/12 10:21</div>
+<div id="ver">v1.8 · 19/12 10:31</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Pontuar</button><button id="tvExit">Sair da TV</button></div>
 <section id="guest" hidden>
   <div class="wrap">
@@ -559,6 +559,11 @@ function newNight(){S.queue=[];S.current=0;S.history=[];save();render()}
 
 /* ---------- convidados (ntfy.sh) ---------- */
 const NTFY='https://ntfy.sh/';
+async function ntfySend(topic,body){
+  // modo no-cors: o Safari envia sem precisar ler a resposta
+  try{await fetch(NTFY+topic,{method:'POST',mode:'no-cors',body,headers:{'Content-Type':'text/plain'}});return true}
+  catch(e){try{const i=new Image();i.src=NTFY+topic+'/publish?message='+encodeURIComponent(body);return true}catch(e2){return false}}
+}
 let es=null,pubT=0,lastPub='';
 const guestUrl=()=>location.origin+location.pathname+'?pedir='+S.room;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3800)}
@@ -598,7 +603,7 @@ function publishState(){
     const t=cur(),shown=t&&(t.revealed||!S.cfg.wheel);
     const st={t:'state',now:shown?label(t):(t?'Sorteio na roleta…':''),song:shown?t.song:'',next:S.queue.slice(S.current+1,S.current+11).map(x=>({w:x.by==='draw'&&!x.revealed&&S.cfg.wheel?'🎡 Sorteio':label(x),s:x.song||''}))};
     const body=JSON.stringify(st);if(body===lastPub)return;lastPub=body;
-    fetch(NTFY+S.room,{method:'POST',body}).catch(()=>{});
+    ntfySend(S.room,body);
   },1500);
 }
 $('#shareSw').onclick=()=>{S.share=!S.share;save();render();startRoom()};
@@ -860,6 +865,7 @@ function tvRender(){
 }
 
 /* ---------- página do convidado ---------- */
+let pendingId='',confT=0;
 function guestMode(room){
   $('#app').hidden=true;$('#guest').hidden=false;document.body.style.overflow='auto';
   try{$('#gName').value=localStorage.getItem('kname')||''}catch(e){}
@@ -869,23 +875,26 @@ function guestMode(room){
     if(!name||!song)return;
     try{localStorage.setItem('kname',name)}catch(e){}
     const b=$('#gSend');b.disabled=true;$('#gMsg').textContent='Enviando…';$('#gMsg').style.color='';
-    const body=JSON.stringify({t:'req',id:uid(),names:[name,partner].filter(Boolean),song,link});
-    let detail='';
-    const ok=async(f)=>{try{const r=await f();if(r.ok)return true;detail='erro '+r.status;return false}catch(err){detail=err.message||String(err);return false}};
-    const sent=await ok(()=>fetch(NTFY+room,{method:'POST',body}))||await ok(()=>fetch(NTFY+room+'/publish?message='+encodeURIComponent(body)));
-    if(sent){
-      $('#gMsg').textContent='Pedido enviado! Fique de olho na fila 🎤';$('#gMsg').style.color='var(--mint)';
-      $('#gSong').value='';$('#gLink').value='';$('#gPartner').value='';
-    }else{$('#gMsg').textContent='Não foi ('+detail+'). Tente de novo ou abra ntfy.sh no navegador para ver se o serviço abre aí.';$('#gMsg').style.color='var(--acc)'}
+    const myId=uid();
+    const body=JSON.stringify({t:'req',id:myId,names:[name,partner].filter(Boolean),song,link});
+    pendingId=myId;
+    await ntfySend(room,body);
+    $('#gMsg').textContent='Enviando…';
+    clearTimeout(confT);
+    confT=setTimeout(()=>{if(pendingId===myId){$('#gMsg').textContent='Enviado, mas ainda não confirmei. Se não aparecer na fila em 1 minuto, mande de novo.';$('#gMsg').style.color='var(--gold)'}},9000);
+    $('#gSong').value='';$('#gLink').value='';$('#gPartner').value='';
     setTimeout(()=>b.disabled=false,2500);
   };
   let lastT=0;
   try{
     const ev=new EventSource(NTFY+room+'/sse?since=12h');
+    ev.onopen=()=>{if(!lastT)$('#gList').innerHTML='<li class="dim">Conectado. A fila aparece aqui quando o palco atualizar.</li>'};
     ev.onmessage=e=>{
       try{
         const m=JSON.parse(e.data);if(m.event!=='message')return;
-        const d=JSON.parse(m.message);if(d.t!=='state'||m.time<lastT)return;lastT=m.time;
+        const d=JSON.parse(m.message);
+        if(d.t==='req'&&d.id&&d.id===pendingId){pendingId='';clearTimeout(confT);$('#gMsg').textContent='Pedido na fila ✓ Fique de olho no palco 🎤';$('#gMsg').style.color='var(--mint)';return}
+        if(d.t!=='state'||m.time<lastT)return;lastT=m.time;
         $('#gNow').textContent=d.now||'Ninguém agora';$('#gNow').className=d.now?'':'dim';
         const nx=Array.isArray(d.next)?d.next:[];
         $('#gList').innerHTML=nx.length?nx.map((x,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(x.w)}</b>${x.s?`<em>${esc(x.s)}</em>`:''}</span></li>`).join(''):'<li class="dim">Fila livre. Peça a sua!</li>';
