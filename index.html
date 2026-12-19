@@ -386,7 +386,7 @@ body.tv header,body.tv #side,body.tv #qForm,body.tv details{display:none!importa
 body.tv #vid{padding:0;gap:0}
 body.tv #player{border-radius:0;border:0}
 body.tv #tvBar{display:flex!important}
-#tvBar{align-items:center;gap:28px;padding:16px 28px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#tvBar{align-items:center;gap:28px;padding:16px 28px calc(16px + env(safe-area-inset-bottom));background:#1a1248;border-top:1px solid var(--line)}
 .tvNow{flex:1}
 #tvNow{font:800 clamp(26px,3.6vw,44px)/1.05 Outfit,sans-serif;background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 #tvSong{color:var(--dim);font:500 18px Outfit,sans-serif;margin-top:2px}
@@ -458,8 +458,9 @@ body.tv #empty .dim{display:none}
   <div class="mimBar"><div class="gameSw"><button id="toKaraoke"><i>🎤</i> Karaokê</button><button class="on"><i>🎭</i> Mímica</button></div><button class="mimHelp" id="mimHelpBtn" aria-label="Como usar">❔</button></div>
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
+<div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v3.5 · 19/12 14:30</div>
+<div id="ver">v3.7 · 19/12 14:40</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -532,7 +533,7 @@ input[type=text],input[type=url],input[type=search]{border:2px solid var(--line)
 #pointer{border-top-color:var(--gold)}
 .chcard{border-width:2px;transform:rotate(-1.5deg)}
 #toast{background:var(--gold);color:#2a1400;font-family:Fredoka,sans-serif}
-#tvBar{background:rgba(22,10,54,.96)}
+#tvBar{background:#1a1248}
 #guest .logo{font-size:34px}
 #wheelBox::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:8px dotted var(--gold);animation:bulbs 0.8s steps(1) infinite;z-index:1;pointer-events:none}
 h2 .step{display:inline-flex;align-items:center;justify-content:center;line-height:1;text-indent:0;padding:0;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1400;font-size:17px;margin-right:10px;vertical-align:2px}
@@ -592,12 +593,21 @@ header{gap:10px}
 .gameSw button{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:18px;padding:0 16px;min-height:48px;font:700 20px Fredoka,Nunito,sans-serif;color:var(--dim);box-shadow:none}
 .gameSw button i{font-style:normal;font-size:22px}
 .gameSw button.on{background:linear-gradient(135deg,var(--acc),var(--orange));color:#fff;border-color:transparent;box-shadow:0 4px 0 #a8124f}
-#mimica{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#5b21b6}
+#mimica{position:fixed;top:0;left:0;right:0;bottom:-80px;z-index:60;display:flex;flex-direction:column;background:#5b21b6}
 #mimica .mimBar{display:flex;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(22,10,54,.92)}
 #mimica .gameSw{flex:none}
 #mimica .gameSw button{min-height:42px;font-size:17px}
 #mimFrame{flex:1;width:100%;border:0;display:block;background:#5b21b6}
 @media (max-width:700px){.gameSw button{padding:0 10px;font-size:16px}}
+#shout{position:fixed;inset:0;z-index:85;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(26,10,60,.55),rgba(26,10,60,0) 70%);animation:shFade 2.8s ease forwards}
+#shout .shBox{text-align:center;animation:shPop 2.8s cubic-bezier(.2,1.5,.4,1) forwards}
+#shout .sh1{font:700 clamp(34px,6vw,64px)/1 Fredoka,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+#shout .sh2{font:700 clamp(80px,17vw,200px)/1 Fredoka,sans-serif;margin-top:8px;background:linear-gradient(90deg,var(--gold),var(--orange),var(--acc),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s linear infinite;filter:drop-shadow(0 10px 30px rgba(255,61,139,.5));overflow-wrap:anywhere;padding:0 4vw}
+#shStars span{position:absolute;left:50%;top:50%;font-size:var(--sz);animation:shStar var(--d) ease-out forwards;animation-delay:var(--dl);opacity:0}
+@keyframes shPop{0%{transform:scale(.2) rotate(-8deg);opacity:0}14%{transform:scale(1.08) rotate(2deg);opacity:1}22%{transform:scale(1) rotate(0)}78%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes shFade{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes shStar{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(var(--r));opacity:0}}
+.ov{bottom:-80px;padding-bottom:104px}
 @media (prefers-reduced-motion:reduce){#fx{display:none}.mainBtn{animation:none}#bgfx{animation:none}}
 </style>
 <script type="text/plain" id="mimicaSrc"><!DOCTYPE html>
@@ -1304,13 +1314,23 @@ function renderHint(t,shown){
   $('#startBtn').hidden=!(shown&&t.vid);
   $('#qForm').classList.toggle('focus',step===2);
 }
+function shout(name){
+  const o=$('#shout');o.hidden=true;void o.offsetWidth;
+  $('#sh1').textContent=rnd(['Solta a voz,','O palco é seu,','É com você,','Brilha muito,','Arrasa,']);
+  $('#sh2').textContent=name+'!';
+  const em=['✨','⭐','🌟','💫','🎤','🎶'];let h='';
+  for(let k=0;k<34;k++){const a=Math.random()*Math.PI*2,dist=180+Math.random()*420;h+=`<span style="--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist*.7}px;--r:${(Math.random()-.5)*360}deg;--sz:${18+Math.random()*30}px;--d:${1.1+Math.random()*.9}s;--dl:${.15+Math.random()*.5}s">${em[k%em.length]}</span>`}
+  $('#shStars').innerHTML=h;
+  o.hidden=false;sparkle();applause(1.6,.6);confetti(60);
+  clearTimeout(o._t);o._t=setTimeout(()=>{o.hidden=true;$('#shStars').innerHTML=''},2900);
+}
 function playVideo(){const f=$('#player iframe');try{f&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}
-$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}playVideo();t.started=true;save();render();toast('🎤 Solta a voz, '+label(t)+'!')};
+$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}playVideo();t.started=true;save();render();shout(label(t))};
 function firstRun(){if(S.game==='mimica')openGame('mimica');if(!S.seenHelp2){S.seenHelp2=true;save();$('#helpO').hidden=false}}
 function openGame(g){
   if(g==='mimica'){
     const f=$('#mimFrame');
-    if(!f.dataset.loaded){f.srcdoc=document.getElementById('mimicaSrc').textContent.replace(/<\\\/script/gi,'</'+'script');f.dataset.loaded='1'}
+    if(!f.dataset.loaded){f.srcdoc=document.getElementById('mimicaSrc').textContent.replace(/<\\\/script/gi,'</'+'script').replace('</head>','<style>.screen{padding-bottom:108px!important}</style></head>');f.dataset.loaded='1'}
     $('#mimica').hidden=false;
   }else $('#mimica').hidden=true;
   S.game=g;save();
