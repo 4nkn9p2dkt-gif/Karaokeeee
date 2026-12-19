@@ -446,7 +446,7 @@ body.tv #empty .dim{display:none}
           <div><b>1</b><span>Escolha <strong>Individual</strong> ou <strong>Em equipes</strong> e adicione os jogadores.</span></div>
           <div><b>2</b><span>Ajuste <strong>dificuldade</strong>, <strong>temas</strong> e <strong>tempo</strong>, e toque em <strong>Começar jogo</strong>.</span></div>
           <div><b>3</b><span>Entregue o iPad pra quem vai imitar: <strong>só ela vê a palavra</strong>. Depois, <strong>Esconder</strong>.</span></div>
-          <div><b>4</b><span>Alguém acertou? Toque em <strong>✅ Acertou!</strong> e escolha quem adivinhou.</span></div>
+          <div><b>4</b><span>Alguém acertou? Toque em <strong>✅ Acertou!</strong>. Em <strong>equipes</strong>, o tempo é da equipe: a cada palavra o iPad passa pro próximo, que <strong>segura o cartão</strong> pra ver.</span></div>
         </div>
       </div>
     </div>
@@ -460,7 +460,7 @@ body.tv #empty .dim{display:none}
 </section>
 <div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v4.0 · 19/12 16:30</div>
+<div id="ver">v4.4 · 19/12 15:50</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -713,6 +713,8 @@ input[type=text]::placeholder{color:#a78bba}
 .timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,17vw,120px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.15)}
 .ringwrap.low .timer{color:var(--acc);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.1)}}
+#relayWho{display:none;background:#fff;color:var(--dark);border-radius:999px;padding:8px 22px;font-weight:900;font-size:clamp(18px,3.2cqh,26px);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+#relayWho.on{display:inline-block;animation:bounceIn .45s}
 .shake{animation:shake .5s}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 .themebig{font-size:24px;font-weight:900;background:rgba(0,0,0,.2);padding:8px 18px;border-radius:999px}
@@ -723,7 +725,7 @@ input[type=text]::placeholder{color:#a78bba}
 .srow:first-child{background:rgba(255,255,255,.28)}
 .srow .n{flex:1;text-align:left}
 .srow .p{font-size:24px;background:#fff;color:var(--dark);min-width:46px;text-align:center;border-radius:12px;padding:2px 8px}
-.srow.me{outline:3px solid var(--acc)}
+.srow.me{outline:none;box-shadow:inset 0 0 0 3px var(--acc)}
 .result-word{font-size:clamp(34px,8vw,60px);font-weight:900;background:#fff;color:var(--dark);padding:10px 26px;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.15);transform:rotate(1deg)}
 .result-word:empty{display:none}
 .list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -835,12 +837,12 @@ html,body{height:100%;overflow:hidden}
   <div class="box">
     <h2>⚙️ Regras</h2>
     <div class="opts">
-      <div class="opt"><label>⏱️ Tempo por vez</label>
+      <div class="opt"><label id="timeLbl">⏱️ Tempo por vez</label>
         <div class="seg" id="timeSeg"><button data-v="0">Livre</button><button data-v="30">30s</button><button data-v="60">60s</button><button data-v="90">90s</button><button data-v="120">2min</button></div></div>
-      <div class="opt"><label>🃏 Palavras por vez</label>
+      <div class="opt" id="wmOpt"><label>🃏 Palavras por vez</label>
         <div class="seg" id="wmSeg"><button data-v="one">1 palavra</button><button data-v="many">Várias até o tempo acabar</button></div></div>
-      <div class="opt"><label>⏭️ Pulos por vez</label>
-        <div class="seg" id="skipSeg"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="opt"><label id="skipLbl">⏭️ Pulos por vez</label>
+        <div class="hint" id="relayHint" style="display:none;margin:-4px 0 4px">👥 Em equipes, o tempo é da equipe: a cada palavra (acertando ou não) o aparelho passa para o próximo da mesma equipe, até o tempo acabar. O relógio não para: a palavra fica sempre escondida e quem vai imitar segura o cartão para ver.</div><div class="seg" id="skipSeg"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
       <div class="opt"><label>🔁 Rodadas</label>
         <div class="stepper"><button id="rMinus">−</button><b id="rCount">3</b><button id="rPlus">+</button><button id="rInf" class="inf">Sem limite</button></div><div class="hint" id="rHint" style="margin-top:6px"></div></div>
     </div>
@@ -857,8 +859,8 @@ html,body{height:100%;overflow:hidden}
   <div class="center">
     <div class="who">Agora é a vez de</div>
     <div class="name" id="passName">—</div>
-    <div id="passTeam"></div>
-    <div class="warn">📱 Entregue o aparelho para <b id="passName2">—</b>.<br>Só essa pessoa pode olhar a tela!</div>
+    <div id="passTeam"></div><div id="passRelay" class="pill" style="display:none;font-size:20px;padding:10px 20px"></div>
+    <div class="warn" id="passWarn">📱 Entregue o aparelho para <b id="passName2">—</b>.<br>Só essa pessoa pode olhar a tela!</div>
     <button class="btn acc huge" id="showWordBtn" style="width:100%;max-width:520px">👀 Sou eu, mostrar a palavra</button>
   </div>
   <div class="score" id="passScore"></div>
@@ -881,7 +883,7 @@ html,body{height:100%;overflow:hidden}
 <section id="play" class="screen">
   <div class="topbar"><button class="btn ghost small homeBtn">🏠</button><span class="pill" id="playWho">—</span><span class="pill" id="playHits"></span></div>
   <div class="center">
-    <div class="themebig" id="playTheme"></div>
+    <div id="relayWho"></div><div class="themebig" id="playTheme"></div>
     <div class="ringwrap" id="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ringProg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="timer" id="timer">∞</div></div>
     <div class="hidden-card" id="peek"><div id="peekTxt">👁️ Segure aqui para espiar a palavra</div></div>
   </div>
@@ -1049,6 +1051,7 @@ function renderSetup(){
   if(S.time===0&&S.wordMode==='many')S.wordMode='one',setSeg($('wmSeg'),'one',v=>S.wordMode=v);
   $('showTheme').checked=S.showTheme;
   $('rCount').textContent=S.rounds||'∞';$('rInf').classList.toggle('on',!S.rounds);
+  {const rl=S.mode==='team'&&S.time>0;$('timeLbl').textContent=rl?'⏱️ Tempo por equipe':'⏱️ Tempo por vez';$('wmOpt').style.display=rl?'none':'';$('relayHint').style.display=rl?'':'none';$('skipLbl').textContent=rl?'⏭️ Pulos por pessoa':'⏭️ Pulos por vez';}
   $('rHint').textContent=S.rounds?'Cada '+(S.mode==='team'?'equipe':'jogador')+' joga '+S.rounds+'x':'Sem limite: joguem até apertar Encerrar';
   // jogadores
   S.players.forEach(p=>{if(p.team>=S.teamCount)p.team=0});
@@ -1131,14 +1134,17 @@ function nextTurn(){
   let actor,teamIdx=-1;
   if(G.mode==='team'){teamIdx=G.turn%G.teams.length;const tm=G.teams[teamIdx];actor=tm.players[tm.ptr%tm.players.length]}
   else actor=G.players[G.turn%G.players.length].name;
-  T={actor,teamIdx,skipsLeft:S.skips,hits:[],skipped:[],cur:null,started:false,remaining:S.time,endAt:0};
+  T={actor,teamIdx,skipsLeft:S.skips,hits:[],skipped:[],missed:[],cur:null,started:false,remaining:S.time,endAt:0,relay:G.mode==='team'&&S.time>0};
+  $('passRelay').style.display='none';
+  $('showWordBtn').textContent=T.relay?'▶ Começar (segure para ver a palavra)':'👀 Sou eu, mostrar a palavra';
+  $('passWarn').innerHTML=T.relay?'⏱️ O tempo começa ao tocar no botão.<br>A palavra fica escondida: <b>segure o cartão</b> para ver.':`📱 Entregue o aparelho para <b id="passName2">${esc(actor)}</b>.<br>Só essa pessoa pode olhar a tela!`;
   $('roundTag').textContent=S.rounds?`Rodada ${roundNum()} de ${S.rounds}`:`Rodada ${roundNum()} · sem limite`;
-  $('passName').textContent=actor;$('passName2').textContent=actor;
+  $('passName').textContent=actor;{const n=$('passName2');if(n)n.textContent=actor}
   $('passTeam').innerHTML=teamIdx>=0?`<span class="teamtag" style="color:${G.teams[teamIdx].color}">${esc(G.teams[teamIdx].name)}</span>`:'';
   renderScore($('passScore'));
   show('pass');
 }
-$('showWordBtn').onclick=()=>{T.cur=drawWord();showWord()};
+$('showWordBtn').onclick=()=>{T.cur=drawWord();if(T.relay){T.started=true;startTimer();showPlay();flashWho();return}showWord()};
 
 function showWord(){
   const th=THEME_BY_ID[T.cur.t];
@@ -1152,18 +1158,20 @@ function showWord(){
   show('word');
 }
 $('wSkip').onclick=()=>doSkip();
-$('wHide').onclick=()=>{if(!T.started){T.started=true;startTimer()}showPlay()};
+$('wHide').onclick=()=>{if(!T.started){T.started=true;startTimer()}else resumeTimer();showPlay()};
 
 function showPlay(){
   const th=THEME_BY_ID[T.cur.t];
   const lvp=LEVELS[DIFF.get(T.cur.w)];
   $('playTheme').textContent=S.showTheme?`${th.emoji} ${th.name} · ${lvp.emoji} ${lvp.name}`:'';
   $('playWho').textContent='🎭 '+T.actor+(T.teamIdx>=0?' · '+G.teams[T.teamIdx].name:'');
-  $('playHits').textContent=S.wordMode==='many'?`✅ ${T.hits.length}`:'';
-  $('playHits').style.display=S.wordMode==='many'?'':'none';
+  const mny=S.wordMode==='many'||T.relay;
+  $('playHits').textContent=mny?`✅ ${T.hits.length}`:'';
+  $('playHits').style.display=mny?'':'none';
   $('skipBtn').textContent=`⏭ Pular (${T.skipsLeft})`;
   $('skipBtn').disabled=T.skipsLeft<=0;
-  $('missBtn').textContent=S.wordMode==='many'?'⏹ Encerrar vez':'❌ Não acertaram';
+  $('missBtn').textContent=T.relay?'❌ Não acertaram · passa':S.wordMode==='many'?'⏹ Encerrar vez':'❌ Não acertaram';
+  $('relayWho').classList.toggle('on',!!T.relay);if(T.relay)$('relayWho').textContent='🎭 Vez de '+T.actor;
   hidePeek();updateTimerLabels();
   show('play');
 }
@@ -1171,14 +1179,15 @@ function showPlay(){
 /* espiar segurando */
 const peek=$('peek');
 function showPeek(e){if(e)e.preventDefault();peek.classList.add('peek');$('peekTxt').innerHTML=`<div class="pw">${esc(T.cur.w)}</div>`}
-function hidePeek(){peek.classList.remove('peek');$('peekTxt').textContent='👁️ Segure aqui para espiar a palavra'}
+function hidePeek(){peek.classList.remove('peek');$('peekTxt').textContent=T&&T.relay?`👁️ ${T.actor}, segure aqui para ver a palavra`:'👁️ Segure aqui para espiar a palavra'}
+function flashWho(){const w=$('relayWho');w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
 peek.addEventListener('pointerdown',showPeek);
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>peek.addEventListener(ev,hidePeek));
 peek.addEventListener('contextmenu',e=>e.preventDefault());
 
 function doSkip(){
   if(T.skipsLeft<=0)return;
-  T.skipsLeft--;T.skipped.push(T.cur.w);T.cur=drawWord();showWord();
+  T.skipsLeft--;T.skipped.push(T.cur.w);T.cur=drawWord();if(T.relay){showPlay();return}showWord();
 }
 $('skipBtn').onclick=doSkip;
 
@@ -1192,16 +1201,22 @@ $('hitBtn').onclick=()=>{
       const pts=pointsFor(T.cur.w);G.players.find(p=>p.name===b.dataset.g).score+=pts;G.players.find(p=>p.name===T.actor).score+=pts;
       T.hits.push({w:T.cur.w,by:b.dataset.g,pts});afterHit()});
     show('guess');
-  }else{const pts=pointsFor(T.cur.w);G.teams[T.teamIdx].score+=pts;T.hits.push({w:T.cur.w,pts});afterHit()}
+  }else{const pts=pointsFor(T.cur.w);G.teams[T.teamIdx].score+=pts;T.hits.push({w:T.cur.w,pts,by:T.relay?T.actor:''});afterHit()}
 };
 $('guessCancel').onclick=()=>{resumeTimer();showPlay()};
 
+function relayLeft(){return T.paused?T.remaining:remainingNow()}
+function relayNext(){
+  const tm=G.teams[T.teamIdx];tm.ptr++;T.actor=tm.players[tm.ptr%tm.players.length];T.skipsLeft=S.skips;T.cur=drawWord();
+  beep(880,.08);vibrate(40);showPlay();flashWho();
+}
 function afterHit(){
+  if(T.relay){if(relayLeft()>0)relayNext();else{T.cur=null;endTurn('time')}return}
   if(S.wordMode==='many'&&S.time>0&&(T.paused?T.remaining:remainingNow())>0){
     resumeTimer();T.cur=drawWord();showWord();
   }else endTurn('hit');
 }
-$('missBtn').onclick=()=>{endTurn(S.wordMode==='many'?'stop':'miss')};
+$('missBtn').onclick=()=>{if(T.relay){T.missed.push(T.cur.w);if(relayLeft()>0)relayNext();else{T.cur=null;endTurn('time')}return}endTurn(S.wordMode==='many'?'stop':'miss')};
 
 /* timer */
 function remainingNow(){return Math.max(0,Math.ceil((T.endAt-Date.now())/1000))}
@@ -1228,14 +1243,14 @@ function endTurn(reason){
   if(!T||T.done)return;T.done=true;stopTimer();lastBeep=-1;
   if(G.mode==='team')G.teams[T.teamIdx].ptr++;
   G.turn++;
-  const many=S.wordMode==='many';
+  const many=S.wordMode==='many'||T.relay;
   const titles={hit:'🎉 Acertou!',miss:'😅 Não acertaram',time:'⏰ Tempo esgotado!',stop:'⏹ Vez encerrada'};
   $('resTitle').textContent=many&&reason!=='hit'?`${titles[reason]}`:titles[reason];
   if(many){
-    const tot=T.hits.reduce((s,x)=>s+(x.pts||1),0);$('resLabel').textContent=`${T.actor} acertou ${T.hits.length} · +${tot} ponto${tot===1?'':'s'}`+(T.hits.length?'':' 😢');
+    const tot=T.hits.reduce((s,x)=>s+(x.pts||1),0);$('resLabel').textContent=`${T.relay?G.teams[T.teamIdx].name:T.actor} acertou ${T.hits.length} · +${tot} ponto${tot===1?'':'s'}`+(T.hits.length?'':' 😢');
     $('resWord').textContent=T.cur&&reason!=='hit'?'':'';
     const items=T.hits.map(h=>`<span class="ok">✅ ${esc(h.w)}${h.by?' · '+esc(h.by):''}${S.weighted?' (+'+h.pts+')':''}</span>`)
-      .concat(T.skipped.map(w=>`<span class="sk">${esc(w)}</span>`));
+      .concat((T.missed||[]).map(w=>`<span class="sk">❌ ${esc(w)}</span>`)).concat(T.skipped.map(w=>`<span class="sk">${esc(w)}</span>`));
     if(reason!=='hit'&&T.cur)items.push(`<span>⏳ ${esc(T.cur.w)}</span>`);
     $('resList').innerHTML=items.join('');
   }else{
