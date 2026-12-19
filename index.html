@@ -50,7 +50,7 @@ header{display:flex;align-items:center;gap:14px;padding:14px 20px 10px;flex-wrap
 nav{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:16px;border:1px solid var(--line)}
 nav button{border:0;background:none;min-height:40px;border-radius:12px;font-weight:500}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
-#snd,#tvBtn,#helpBtn{min-width:46px;padding:0}
+#snd,#tvBtn,#helpBtn,#snapBtn{min-width:46px;padding:0}
 .view{flex:1;overflow:hidden;display:flex}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .lbl{font-size:12px;letter-spacing:.02em;color:var(--dim);margin-bottom:6px;font-weight:500}
@@ -58,12 +58,13 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 12px}
 </style>
 <div id="app">
 <header>
-  <div class="logo"><i></i>Karaokê</div>
+  <div class="gameSw" role="tablist" aria-label="Escolher jogo"><button class="on" aria-selected="true"><i>🎤</i> Karaokê</button><button id="toMimica" aria-selected="false"><i>🎭</i> Mímica</button></div>
   <nav role="tablist">
     <button role="tab" data-v="stage" aria-selected="true">Palco</button>
     <button role="tab" data-v="people" aria-selected="false">Festa</button>
     <button role="tab" data-v="board" aria-selected="false">Placar</button>
   </nav>
+  <button id="snapBtn" aria-label="Tirar foto">📷</button>
   <button id="helpBtn" aria-label="Como usar">❔</button>
   <button id="tvBtn" aria-label="Modo TV">📺</button>
   <button id="snd" aria-label="Som da plateia">🔊</button>
@@ -125,32 +126,22 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
     </div>
   </div>
   <aside id="side">
-    <div id="steps" class="steps"><div data-s="1"><b>1</b><span>Quem canta</span></div><div data-s="2"><b>2</b><span>Música</span></div><div data-s="3"><b>3</b><span>Começar</span></div><div data-s="4"><b>4</b><span>Nota</span></div></div>
-    <div id="hint" class="hint"><span id="hintIcon">👉</span><span id="hintTxt"></span></div>
-    <div class="card">
+    <div class="card main">
+      <div id="steps" class="steps"><div data-s="1"><b>1</b><span>Quem canta</span></div><div data-s="2"><b>2</b><span>Música</span></div><div data-s="3"><b>3</b><span>Começar</span></div><div data-s="4"><b>4</b><span>Nota</span></div></div>
       <div class="lbl" id="nowLbl">Agora cantando</div>
       <div id="now">—</div>
-      <div id="nowSub" class="small dim" style="margin-top:6px"></div>
+      <div id="songNow" class="dim"></div>
       <div id="chPill" class="pill" hidden></div>
       <div id="thPill" class="pill thp" hidden></div>
-      <button id="spinNow" class="pri" style="width:100%;margin-top:14px" hidden>Girar a roleta</button>
-      <button id="drawNow" class="pri" style="width:100%;margin-top:14px" hidden>Sortear alguém 🎡</button>
-    </div>
-    <div class="card">
-      <div class="lbl">Música</div>
-      <div id="songNow" class="dim">Ainda não escolhida</div>
-      <button id="surprise" class="mint" style="width:100%;margin-top:12px">🎲 Me surpreenda</button>
-      <button id="startBtn" class="pri" style="width:100%;margin-top:10px" hidden>▶ Começar a cantar</button>
-    </div>
-    <div class="card">
-      <div class="lbl">Pontuação</div>
-      <div class="col">
-        <button id="scoreBtn" class="pri">Terminou! Hora da nota 📣</button>
-        <button id="skip" class="ghost">Pular a vez</button>
+      <p id="hintTxt" class="hintTxt"></p>
+      <button id="mainBtn" class="pri mainBtn">…</button>
+      <div class="links"><button id="altBtn" class="link" hidden></button><button id="skip" class="link">Pular a vez</button></div>
+      <div hidden>
+        <span id="hint"><span id="hintIcon"></span></span><span id="nowSub"></span><p id="micMsg"></p>
+        <button id="spinNow" hidden></button><button id="drawNow" hidden></button><button id="surprise"></button><button id="startBtn" hidden></button><button id="scoreBtn"></button>
       </div>
-      <p class="small dim" id="micMsg" style="margin:12px 0 0">No fim da música, toque aqui: a galera faz barulho por 3 segundos e isso vira a nota.</p>
     </div>
-    <div class="card">
+    <div class="nextBox">
       <div class="lbl">Próximos</div>
       <ol id="next"></ol>
     </div>
@@ -221,6 +212,8 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
       <p class="small dim" style="margin:-6px 0 6px">🎡 = sorteio. Escolha as músicas antes: quando chegar a vez, o vídeo já entra no palco.</p>
       <div id="queue"></div>
     </div>
+    <details class="card settings">
+      <summary><h2 style="display:inline">⚙️ Ajustes</h2> <span class="small dim">roleta, desafios, temas, sons e chave do YouTube</span></summary>
     <div class="two">
       <div class="card">
         <h2>⚙️ Diversão</h2>
@@ -240,6 +233,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
         <div class="small" id="keyMsg"></div>
       </div>
     </div>
+    </details>
   </div></div>
 </section>
 
@@ -361,7 +355,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
     <div class="brk" id="sBrk"></div>
     <div id="sMsg"></div>
     <div id="sLead"></div>
-    <div class="acts"><button id="sNext" class="pri">Próximo</button></div>
+    <div class="acts"><button id="sSnap" class="mint">📷 Foto do momento</button><button id="sNext" class="pri">Próximo</button></div>
   </div>
 </div>
 
@@ -371,7 +365,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
     <div class="big">O pódio</div>
     <div id="podium"></div>
     <div id="podMedals" class="medals"></div>
-    <div class="acts"><button id="podClose">Fechar</button><button id="podPhoto" class="mint">📸 Foto do pódio</button><button id="podNew" class="pri" hidden>Zerar e começar outra noite</button></div>
+    <div class="acts"><button id="podClose">Fechar</button><button id="podPhoto" class="mint">📸 Foto do pódio</button><button id="podCam" class="mint">📷 Foto da galera</button><button id="podNew" class="pri" hidden>Zerar e começar outra noite</button></div>
   </div>
 </div>
 
@@ -425,7 +419,8 @@ body.tv #empty .dim{display:none}
     <h3>Foto da noite</h3>
     <img id="photoImg" alt="Foto do pódio" style="max-height:66vh;max-width:92vw;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(-1.5deg)">
     <p class="small dim" style="margin:14px 0 0">Toque e segure a imagem para salvar, ou use Compartilhar.</p>
-    <div class="acts"><button id="photoClose">Fechar</button><button id="photoShare" class="pri">Compartilhar</button></div>
+    <div class="acts"><button id="photoClose">Fechar</button><button id="photoCam">📷 Usar foto da câmera</button><button id="photoShare" class="pri">Compartilhar</button></div>
+    <input id="camIn" type="file" accept="image/*" capture="user" hidden>
   </div>
 </div>
 <div id="helpO" class="ov" hidden>
@@ -438,19 +433,24 @@ body.tv #empty .dim{display:none}
       <div><b>3</b><span>No <strong>Palco</strong>, o vídeo toca. Sem ideia de música? <strong>🎲 Me surpreenda</strong>.</span></div>
       <div><b>4</b><span>Acabou? <strong>Hora da nota</strong>: a galera grita por 3 s e vira a nota. Desafio e tema dão bônus.</span></div>
     </div>
-    <p class="small dim" style="margin:16px 0 0">📺 deixa a tela pronta pra TV · 🔊 liga e desliga os sons · No fim, <strong>Placar › Encerrar a noite</strong> mostra o pódio e salva no Hall da fama.</p>
+    <p class="small dim" style="margin:16px 0 0">📷 tira foto a qualquer hora · 📺 deixa a tela pronta pra TV · 🔊 liga e desliga os sons · No fim, <strong>Placar › Encerrar a noite</strong> mostra o pódio e salva no Hall da fama.</p>
     <div class="acts"><button id="helpGo" class="pri">Entendi, bora!</button></div>
   </div>
 </div>
+<section id="mimica" hidden>
+  <div class="mimBar"><div class="gameSw"><button id="toKaraoke"><i>🎤</i> Karaokê</button><button class="on"><i>🎭</i> Mímica</button></div></div>
+  <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
+</section>
 <div id="toast"></div>
-<div id="ver">v2.4 · 19/12 13:25</div>
+<div id="ver">v2.7 · 19/12 13:50</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
 <style id="fun">
 :root{--bg:#160a36;--card:#22114c;--card2:#2e1962;--line:rgba(255,255,255,.12);--ink:#fff8ec;--dim:rgba(255,248,236,.62);--acc:#ff3d8b;--mint:#2ee6d6;--gold:#ffd23f;--lime:#b6f23e;--orange:#ff8a3d;--r:26px}
-body{font-family:Nunito,system-ui,sans-serif;background:radial-gradient(120% 80% at 50% -10%,#3a1478 0%,var(--bg) 55%,#0d0626 100%)}
-body::before{opacity:.32;background:var(--acc)}body::after{opacity:.28;background:var(--mint)}
+body{font-family:Nunito,system-ui,sans-serif;background:linear-gradient(125deg,#2b0b5f,#5a1170,#7a1458,#1c2a80,#0d5a66,#3b0f6e,#2b0b5f);background-size:400% 400%;animation:bgshift 45s ease-in-out infinite}
+@keyframes bgshift{0%{background-position:0% 30%}50%{background-position:100% 70%}100%{background-position:0% 30%}}
+body::before{opacity:.18;background:var(--acc)}body::after{opacity:.16;background:var(--mint)}
 .logo,h2,h3,#now,#songNow,.big,#sTotal,#sTitle,#clapNum,.block,.step .nm,.rk .pts,.rk .who b,.q .sc,.q .n,#next .n,nav button,button,#tvNow,#tvSong,.chcard p,.chcard b,#gNow,.lbl,.rk .m,#hub{font-family:Fredoka,Nunito,sans-serif!important}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 #fx span{position:absolute;bottom:-50px;opacity:.22;animation:floatUp linear infinite}
@@ -515,7 +515,7 @@ input[type=text],input[type=url],input[type=search]{border:2px solid var(--line)
 #tvBar{background:rgba(22,10,54,.96)}
 #guest .logo{font-size:34px}
 #wheelBox::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:8px dotted var(--gold);animation:bulbs 0.8s steps(1) infinite;z-index:1;pointer-events:none}
-h2 .step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1400;font-size:17px;margin-right:10px;vertical-align:2px}
+h2 .step{display:inline-flex;align-items:center;justify-content:center;line-height:1;text-indent:0;padding:0;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1400;font-size:17px;margin-right:10px;vertical-align:2px}
 .hint{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(255,210,63,.18),rgba(255,61,139,.16));border:2px dashed rgba(255,210,63,.55);border-radius:20px;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.3;cursor:pointer}
 .hint #hintIcon{font-size:22px;animation:nudge 1.4s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(5px)}}
@@ -538,8 +538,673 @@ h2 .step{display:inline-grid;place-items:center;width:30px;height:30px;border-ra
 .focus{animation:ring 1.3s ease-in-out infinite!important;position:relative}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.9),0 5px 0 rgba(0,0,0,.25)}60%{box-shadow:0 0 0 12px rgba(255,210,63,0),0 5px 0 rgba(0,0,0,.25)}}
 #qForm.focus{border-radius:18px}
-@media (prefers-reduced-motion:reduce){#fx{display:none}}
+/* versão mais limpa */
+.settings summary{list-style:none;cursor:pointer}
+.settings summary::-webkit-details-marker{display:none}
+.settings[open] summary{margin-bottom:14px}
+.settings .card{box-shadow:none;background:rgba(255,255,255,.04)}
+.settings .card::before{display:none}
+#fx span{display:none}
+.beam{opacity:.07}
+#player::after{border-width:4px;opacity:.7;animation-duration:2.4s}
+#side{gap:14px}
+.card.main{padding:20px}
+.steps{margin-bottom:16px}
+.steps div{padding:6px 2px;background:transparent;border:0}
+.steps .on{background:var(--gold);animation:none}
+#now{font-size:40px;margin-top:2px}
+#songNow{margin-top:6px;font-size:16px}
+.hintTxt{margin:16px 0 12px;color:var(--dim);font-size:15px;line-height:1.4}
+.mainBtn{width:100%;min-height:62px;font-size:20px;animation:ring 1.6s ease-in-out infinite}
+.links{display:flex;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+.link{background:none;border:0;box-shadow:none;min-height:36px;padding:0 4px;color:var(--dim);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nextBox{padding:0 8px}
+.nextBox .lbl{color:var(--dim)}
+#next li{font-size:15px}
+.pill{margin-top:10px;padding:8px 12px;font-size:13px}
+header{gap:10px}
+.gameSw{flex:1;display:flex;gap:4px}
+.gameSw button{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:18px;padding:0 16px;min-height:48px;font:700 20px Fredoka,Nunito,sans-serif;color:var(--dim);box-shadow:none}
+.gameSw button i{font-style:normal;font-size:22px}
+.gameSw button.on{background:linear-gradient(135deg,var(--acc),var(--orange));color:#fff;border-color:transparent;box-shadow:0 4px 0 #a8124f}
+#mimica{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#5b21b6}
+#mimica .mimBar{display:flex;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(22,10,54,.92)}
+#mimica .gameSw{flex:none}
+#mimica .gameSw button{min-height:42px;font-size:17px}
+#mimFrame{flex:1;width:100%;border:0;display:block;background:#5b21b6}
+@media (max-width:700px){.gameSw button{padding:0 10px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}.mainBtn{animation:none}body{animation:none}}
 </style>
+<script type="text/plain" id="mimicaSrc"><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1440">
+<title>Mímica</title>
+<style>
+:root{--bg1:#5b21b6;--bg2:#db2777;--bg3:#f97316;--card:rgba(255,255,255,.14);--card2:rgba(255,255,255,.22);--line:rgba(255,255,255,.28);--txt:#fff;--mut:#fde7ff;--acc:#ffd60a;--ok:#22c55e;--okd:#15803d;--skip:#ff8a00;--skipd:#c2410c;--bad:#ff3b6b;--badd:#be123c;--accd:#d4a500;--dark:#2b0a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:var(--txt);font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg1);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-touch-callout:none;overflow-x:hidden}
+#bgfx{position:fixed;inset:0;z-index:-1;background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));background-size:300% 300%;animation:bgmove 18s ease infinite;transition:opacity .3s}
+body.private #bgfx{background:linear-gradient(135deg,#0f172a,#1e1b4b);animation:none}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #fff;margin-right:8px;vertical-align:-2px}
+@keyframes bgmove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#floaties span{position:absolute;bottom:-60px;font-size:34px;opacity:.22;animation:floatup linear infinite}
+body.private #floaties{display:none}
+@keyframes floatup{to{transform:translateY(-120vh) rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+input{-webkit-user-select:text;user-select:text;font-family:inherit}
+button{font-family:inherit}
+.screen{position:relative;z-index:1;display:none;min-height:100vh;min-height:100dvh;flex-direction:column;padding:18px 18px 28px;max-width:860px;margin:0 auto;gap:14px}
+.screen.on{display:flex;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:54px;margin:10px 0 0;text-align:center;font-weight:900;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+h1 .logo{display:inline-block;animation:wobble 2.4s ease-in-out infinite}
+h1 span.t{background:linear-gradient(90deg,#fff,#ffd60a,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes wobble{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
+.sub{color:var(--mut);text-align:center;margin:0 0 6px;font-size:16px;font-weight:700}
+h2{font-size:19px;margin:0 0 10px;color:#fff;display:flex;align-items:center;gap:8px;font-weight:900}
+.box{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:2px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 10px 30px rgba(40,0,80,.18)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:18px;padding:5px;gap:5px}
+.seg button{flex:1;border:0;background:transparent;color:#fff;opacity:.8;font-size:16px;font-weight:800;padding:12px 6px;border-radius:14px;transition:all .2s}
+.seg button.on{background:#fff;color:var(--dark);opacity:1;box-shadow:0 4px 0 rgba(0,0,0,.15);transform:translateY(-1px)}
+.seg button:disabled{opacity:.3}
+input[type=text]{width:100%;font-size:18px;font-weight:700;padding:14px 16px;border-radius:16px;border:3px solid transparent;background:#fff;color:var(--dark);outline:none}
+input[type=text]:focus{border-color:var(--acc)}
+input[type=text]::placeholder{color:#a78bba}
+.btn{position:relative;border:0;border-radius:18px;font-size:18px;font-weight:900;padding:14px 18px;color:#fff;background:rgba(255,255,255,.25);box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .08s,box-shadow .08s;letter-spacing:.3px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn:disabled{opacity:.35;filter:grayscale(.6)}
+.btn.acc{background:var(--acc);color:var(--dark);box-shadow:0 6px 0 var(--accd)}
+.btn.ok{background:var(--ok);box-shadow:0 6px 0 var(--okd)}
+.btn.skip{background:var(--skip);box-shadow:0 6px 0 var(--skipd)}
+.btn.bad{background:var(--bad);box-shadow:0 6px 0 var(--badd)}
+.btn.white{background:#fff;color:var(--dark);box-shadow:0 6px 0 #d8c6ec}
+.btn.ghost{background:rgba(255,255,255,.12);border:2px solid var(--line);box-shadow:none;color:#fff}
+.btn.big{font-size:22px;padding:20px}
+.btn.huge{font-size:27px;padding:24px;border-radius:24px}
+.btn.huge.acc{animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--dark);border-radius:999px;padding:8px 8px 8px 14px;font-weight:900;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.15);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+.chip .x{border:0;background:rgba(43,10,74,.12);color:var(--dark);width:24px;height:24px;border-radius:50%;font-size:13px;line-height:24px;padding:0;font-weight:900}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.team{background:rgba(0,0,0,.15);border-radius:20px;padding:12px;border:3px solid transparent}
+.team input{font-size:16px;padding:10px 12px;font-weight:900}
+.team .chips{min-height:30px}
+.team .chip{color:#fff}
+.team .chip .x{background:rgba(255,255,255,.3);color:#fff}
+.hint{color:var(--mut);font-size:14px;margin-top:10px;font-weight:600;opacity:.9}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.theme{border:0;background:rgba(0,0,0,.15);color:#fff;opacity:.6;border-radius:18px;padding:12px;text-align:left;font-size:15px;font-weight:900;display:flex;gap:10px;align-items:center;transition:all .15s}
+.theme small{display:block;font-weight:700;font-size:12px;opacity:.85}
+.theme.on{background:#fff;color:var(--dark);opacity:1;box-shadow:0 4px 0 rgba(0,0,0,.15);transform:translateY(-2px)}
+.theme .e{font-size:28px}
+.theme:active{transform:scale(.95)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.opt label{display:block;font-size:14px;color:#fff;margin-bottom:6px;font-weight:800}
+.opt .seg button{font-size:14px;padding:10px 4px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:46px;height:46px;border-radius:14px;border:0;background:#fff;color:var(--dark);font-size:24px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.stepper button:active{transform:translateY(3px);box-shadow:none}
+.stepper b{min-width:44px;text-align:center;font-size:24px;font-weight:900}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.who{font-size:22px;font-weight:800;color:var(--mut)}
+.name{font-size:clamp(44px,11vw,96px);font-weight:900;line-height:1.02;color:#fff;word-break:break-word;text-shadow:0 6px 0 rgba(0,0,0,.18);animation:bounceIn .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.teamtag{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:900;font-size:18px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.pill{display:inline-block;background:rgba(0,0,0,.2);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.warn{background:#fff;color:var(--dark);border-radius:20px;padding:14px 18px;font-size:17px;font-weight:700;max-width:540px;box-shadow:0 6px 0 rgba(0,0,0,.15);transform:rotate(-1.5deg)}
+.wordcard{width:100%;background:#fff;color:var(--dark);border-radius:32px;padding:38px 22px;box-shadow:0 10px 0 #c4b5fd,0 30px 60px rgba(0,0,0,.4);animation:flipIn .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flipIn{from{transform:perspective(800px) rotateY(90deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.wordcard .th{display:inline-block;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);padding:6px 14px;border-radius:999px;text-transform:uppercase;letter-spacing:1px}
+.wordcard .w{font-size:clamp(40px,10vw,86px);font-weight:900;line-height:1.08;margin-top:16px;word-break:break-word;background:linear-gradient(90deg,#5b21b6,#db2777,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hidden-card{width:100%;border:4px dashed rgba(255,255,255,.55);border-radius:28px;padding:26px 20px;color:#fff;font-weight:900;font-size:20px;background:rgba(255,255,255,.1);touch-action:none}
+.hidden-card.peek{background:#fff;color:var(--dark);border-style:solid;border-color:#fff}
+.hidden-card .pw{font-size:clamp(32px,8vw,64px);font-weight:900}
+.ringwrap{position:relative;width:min(62vw,280px);aspect-ratio:1}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringwrap circle{fill:none;stroke-width:14}
+.ringwrap .track{stroke:rgba(255,255,255,.2)}
+.ringwrap .prog{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.ringwrap.low .prog{stroke:var(--acc)}
+.timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,17vw,120px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.15)}
+.ringwrap.low .timer{color:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.themebig{font-size:24px;font-weight:900;background:rgba(0,0,0,.2);padding:8px 18px;border-radius:999px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.actions .full{grid-column:1/-1}
+.score{width:100%;display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.16);border-radius:18px;padding:12px 16px;font-weight:900;font-size:19px}
+.srow:first-child{background:rgba(255,255,255,.28)}
+.srow .n{flex:1;text-align:left}
+.srow .p{font-size:24px;background:#fff;color:var(--dark);min-width:46px;text-align:center;border-radius:12px;padding:2px 8px}
+.srow.me{outline:3px solid var(--acc)}
+.result-word{font-size:clamp(34px,8vw,60px);font-weight:900;background:#fff;color:var(--dark);padding:10px 26px;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.15);transform:rotate(1deg)}
+.result-word:empty{display:none}
+.list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.list span{background:rgba(255,255,255,.2);padding:7px 14px;border-radius:999px;font-weight:800}
+.list span.ok{background:#fff;color:var(--okd)}
+.list span.sk{opacity:.7;text-decoration:line-through}
+.guessers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.small{font-size:15px;padding:10px 14px}
+.medal{font-size:26px;width:38px}
+.count{font-weight:900;color:var(--acc)}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.toggle input{width:24px;height:24px;accent-color:#ffd60a}
+.err{color:#fff;font-weight:900;text-align:center;min-height:22px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.trophy{font-size:96px;animation:wobble 1.6s ease-in-out infinite}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl{border:0;border-radius:20px;padding:14px 8px;background:rgba(0,0,0,.15);color:#fff;opacity:.55;font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .15s}
+.lvl .e{font-size:30px}
+.lvl small{font-size:12px;font-weight:700;opacity:.85}
+.lvl.on{background:#fff;color:var(--dark);opacity:1;box-shadow:0 4px 0 rgba(0,0,0,.15);transform:translateY(-2px)}
+.lvl:active{transform:scale(.95)}
+.lvbadge{display:inline-block;margin-left:6px;font-size:15px;font-weight:900;color:#fff;padding:6px 14px;border-radius:999px;vertical-align:middle}
+.pts{display:inline-block;background:var(--acc);color:var(--dark);font-weight:900;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:16px}
+.stepper button.inf{width:auto;padding:0 14px;font-size:15px}
+.stepper button.inf.on{background:var(--acc);box-shadow:0 4px 0 var(--accd)}
+</style>
+</head>
+<body>
+<div id="bgfx"></div><div id="floaties"></div><canvas id="confetti"></canvas>
+
+<!-- ============ CONFIGURAÇÃO ============ -->
+<section id="setup" class="screen on">
+  <h1><span class="logo">🎭</span> <span class="t">Mímica!</span></h1>
+  <p class="sub"><span class="count" id="totalWords">0</span> palavras em <span id="totalThemes">0</span> temas · funciona offline</p>
+
+  <div class="box">
+    <h2>👥 Como vão jogar?</h2>
+    <div class="seg" id="modeSeg">
+      <button data-v="ind">Individual</button>
+      <button data-v="team">Em equipes</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🙋 Jogadores</h2>
+    <div class="row">
+      <input type="text" id="pName" class="grow" placeholder="Nome do jogador" maxlength="24" enterkeyhint="done" autocomplete="off">
+      <button class="btn acc" id="addP">Adicionar</button>
+    </div>
+    <div id="indList" class="chips"></div>
+    <div id="teamArea" style="display:none">
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <div class="stepper"><span style="color:var(--mut);font-weight:700">Equipes:</span>
+          <button id="tMinus">−</button><b id="tCount">2</b><button id="tPlus">+</button></div>
+        <button class="btn small" id="shuffleTeams">🎲 Sortear equipes</button>
+      </div>
+      <div class="teams" id="teamsBox"></div>
+      <div class="hint">Toque no nome de um jogador para mudá-lo de equipe. Dá para editar o nome das equipes.</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🎚️ Dificuldade</h2>
+    <div class="levels" id="levelsBox"></div>
+    <div style="margin-top:14px" class="toggle"><input type="checkbox" id="weighted"><label for="weighted">Pontos pela dificuldade: 🟢 fácil vale 1, 🟡 médio vale 2, 🔴 difícil vale 3</label></div>
+  </div>
+
+  <div class="box">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">🗂️ Temas</h2>
+      <div class="row"><button class="btn ghost small" id="allT">Todos</button><button class="btn ghost small" id="noneT">Nenhum</button></div>
+    </div>
+    <div class="themes" id="themesBox"></div>
+    <div class="hint"><span class="count" id="selWords">0</span> palavras nos temas escolhidos</div>
+  </div>
+
+  <div class="box">
+    <h2>⚙️ Regras</h2>
+    <div class="opts">
+      <div class="opt"><label>⏱️ Tempo por vez</label>
+        <div class="seg" id="timeSeg"><button data-v="0">Livre</button><button data-v="30">30s</button><button data-v="60">60s</button><button data-v="90">90s</button><button data-v="120">2min</button></div></div>
+      <div class="opt"><label>🃏 Palavras por vez</label>
+        <div class="seg" id="wmSeg"><button data-v="one">1 palavra</button><button data-v="many">Várias até o tempo acabar</button></div></div>
+      <div class="opt"><label>⏭️ Pulos por vez</label>
+        <div class="seg" id="skipSeg"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="opt"><label>🔁 Rodadas</label>
+        <div class="stepper"><button id="rMinus">−</button><b id="rCount">3</b><button id="rPlus">+</button><button id="rInf" class="inf">Sem limite</button></div><div class="hint" id="rHint" style="margin-top:6px"></div></div>
+    </div>
+    <div style="margin-top:14px" class="toggle"><input type="checkbox" id="showTheme"><label for="showTheme">Mostrar o tema da palavra para o grupo (fica mais fácil)</label></div>
+  </div>
+
+  <div class="err" id="setupErr"></div>
+  <button class="btn acc huge" id="startBtn">▶ Começar jogo</button>
+</section>
+
+<!-- ============ PASSAR O APARELHO ============ -->
+<section id="pass" class="screen">
+  <div class="topbar"><button class="btn ghost small homeBtn">🏠 Início</button><span class="pill" id="roundTag">Rodada 1</span><button class="btn ghost small" id="endEarly">Encerrar</button></div>
+  <div class="center">
+    <div class="who">Agora é a vez de</div>
+    <div class="name" id="passName">—</div>
+    <div id="passTeam"></div>
+    <div class="warn">📱 Entregue o aparelho para <b id="passName2">—</b>.<br>Só essa pessoa pode olhar a tela!</div>
+    <button class="btn acc huge" id="showWordBtn" style="width:100%;max-width:520px">👀 Sou eu, mostrar a palavra</button>
+  </div>
+  <div class="score" id="passScore"></div>
+</section>
+
+<!-- ============ PALAVRA (PRIVADA) ============ -->
+<section id="word" class="screen">
+  <div class="topbar"><span class="pill">🤫 Só você está vendo</span><span class="pill" id="wordTimer"></span></div>
+  <div class="center">
+    <div class="wordcard"><div><span class="th" id="wTheme">Tema</span><span class="lvbadge" id="wLevel"></span></div><div class="w" id="wWord">Palavra</div></div>
+    <div style="color:var(--mut)">Memorize a palavra e esconda antes de virar a tela.</div>
+  </div>
+  <div class="actions">
+    <button class="btn skip big" id="wSkip">⏭ Pular</button>
+    <button class="btn acc big" id="wHide">🙈 Esconder</button>
+  </div>
+</section>
+
+<!-- ============ ENCENANDO ============ -->
+<section id="play" class="screen">
+  <div class="topbar"><button class="btn ghost small homeBtn">🏠</button><span class="pill" id="playWho">—</span><span class="pill" id="playHits"></span></div>
+  <div class="center">
+    <div class="themebig" id="playTheme"></div>
+    <div class="ringwrap" id="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ringProg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="timer" id="timer">∞</div></div>
+    <div class="hidden-card" id="peek"><div id="peekTxt">👁️ Segure aqui para espiar a palavra</div></div>
+  </div>
+  <div class="actions">
+    <button class="btn ok huge full" id="hitBtn">✅ Acertou!</button>
+    <button class="btn skip big" id="skipBtn">⏭ Pular</button>
+    <button class="btn bad big" id="missBtn">❌ Não acertaram</button>
+  </div>
+</section>
+
+<!-- ============ QUEM ACERTOU (INDIVIDUAL) ============ -->
+<section id="guess" class="screen">
+  <div class="center">
+    <div class="name" style="font-size:44px">Quem acertou? 🎉</div>
+    <div style="color:var(--mut)" id="guessInfo">Quem acertou e quem fez a mímica ganham 1 ponto cada.</div>
+    <div class="guessers" id="guessers"></div>
+    <button class="btn ghost" id="guessCancel">Voltar</button>
+  </div>
+</section>
+
+<!-- ============ RESULTADO DA VEZ ============ -->
+<section id="result" class="screen">
+  <div class="topbar"><button class="btn ghost small homeBtn">🏠 Início</button><span></span></div>
+  <div class="center">
+    <div class="name" id="resTitle" style="font-size:48px">Acertou!</div>
+    <div class="who" id="resLabel">A palavra era</div>
+    <div class="result-word" id="resWord"></div>
+    <div class="list" id="resList"></div>
+    <div class="score" id="resScore"></div>
+  </div>
+  <div class="actions">
+    <button class="btn ghost big" id="resEnd">Encerrar</button>
+    <button class="btn acc big" id="nextBtn">Próxima vez ▶</button>
+  </div>
+</section>
+
+<!-- ============ FIM ============ -->
+<section id="end" class="screen">
+  <div class="center">
+    <div class="trophy">🏆</div>
+    <div class="name" id="winner">Fim de jogo</div>
+    <div class="score" id="endScore"></div>
+  </div>
+  <div class="actions">
+    <button class="btn ghost big" id="toSetup">🏠 Início</button>
+    <button class="btn acc big" id="again">Jogar de novo</button>
+  </div>
+</section>
+
+<script>
+/* =================== BANCO DE PALAVRAS =================== */
+const THEMES = [
+{id:'acoes',name:'Ações',emoji:'🏃',words:`dançar|correr|pular|nadar|cantar|chorar|rir|dormir|acordar|bocejar|espirrar|tossir|comer|beber|cozinhar|varrer|lavar|passar roupa|costurar|pintar|desenhar|escrever|ler|digitar|telefonar|fotografar|filmar|dirigir|pedalar|remar|escalar|surfar|esquiar|patinar|mergulhar|pescar|caçar|plantar|regar|colher|cavar|martelar|serrar|parafusar|empurrar|puxar|carregar|levantar|arremessar|chutar|cabecear|driblar|defender|socar|abraçar|beijar|acenar|aplaudir|assobiar|gritar|sussurrar|cochichar|apontar|piscar|sorrir|franzir a testa|coçar|espreguiçar|alongar|meditar|rezar|ajoelhar|sentar|deitar|rolar|engatinhar|rastejar|mancar|tropeçar|cair|escorregar|equilibrar|girar|saltar|marchar|desfilar|posar|maquiar|pentear|barbear|escovar|enxugar|tomar banho|vestir|despir|abotoar|amarrar|desamarrar|calçar|embrulhar|desembrulhar|abrir|fechar|trancar|destrancar|bater na porta|tocar a campainha|esperar|procurar|encontrar|esconder|espiar|fugir|perseguir|roubar|prender|algemar|atirar|lutar|esgrimir|boxear|voar|flutuar|afundar|derreter|congelar|tremer|suar|desmaiar|roncar|sonhar|babar|mastigar|engolir|lamber|morder|cuspir|assoprar|cheirar|provar|temperar|mexer a panela|misturar|fritar|assar|grelhar|descascar|cortar|picar|ralar|amassar|servir|brindar|pagar|contar dinheiro|comprar|vender|negociar|discutir|brigar|fazer as pazes|consolar|cuidar|ninar|trocar fralda|ensinar|estudar|colar na prova|apagar|rabiscar|colorir|recortar|colar|dobrar|rasgar|amassar papel|jogar fora|reciclar|limpar|esfregar|aspirar|tirar o pó|arrumar a cama|pendurar|estender roupa|empilhar|organizar|quebrar|consertar|montar|desmontar|construir|demolir|mirar|lançar|pegar|agarrar|soltar|balançar|sacudir|chacoalhar|acariciar|cutucar|fazer cócegas|beliscar|ignorar|desconfiar|assustar|surpreender|comemorar|vibrar|torcer|vaiar|implorar|ameaçar|mentir|fofocar|flertar|paquerar|namorar|casar|nascer|envelhecer|malhar|competir|vencer|perder|desistir|tentar|conquistar|explorar|viajar|acampar|navegar|pilotar|decolar|aterrissar|estacionar|buzinar|frear|acelerar|ultrapassar|rebocar|abastecer|pedir carona|embarcar|desembarcar|atravessar a rua|subir escada|descer escada|pular corda|hipnotizar|enfeitiçar|fazer mágica|ordenhar|tricotar|bordar|lixar|polir|soprar bolhas de sabão|assoar o nariz|engasgar|soluçar|gaguejar|cair no sono|tropeçar no tapete|vigiar|rastrear|remendar|varrer a calçada|desenrolar|enrolar|abanar|cavalgar|galopar|uivar|latir|miar|rugir|cacarejar|zumbir|botar ovo|chocar ovo|pular de alegria|sapatear|rebolar|requebrar|bater palmas|estalar os dedos|assinar|carimbar|xerocar|grampear|apertar a mão|reverenciar|bater continência|pedir silêncio|discursar|entrevistar|narrar|apresentar|aplicar|regenerar|teletransportar|levitar|encolher|crescer|derrubar|atropelar|derrapar|capotar|afinar|ensaiar|regar flores|semear|podar|ceifar|tosar|pastorear|laçar|arar|debulhar`},
+{id:'diaadia',name:'Dia a dia',emoji:'🏠',words:`escovar os dentes|lavar a louça|tirar uma selfie|pegar o ônibus lotado|perder o ônibus|fazer compras no mercado|pagar a conta|esperar na fila|procurar as chaves|pisar no chiclete|bater o dedinho na quina|trocar uma lâmpada|levar o cachorro para passear|dar banho no cachorro|trocar o pneu|fazer churrasco|assar um bolo|fazer pipoca|abrir um pote difícil|descascar uma laranja|comer espaguete|tomar sorvete que derrete|beber café quente|tomar sopa|comer pimenta|chupar limão|soprar velas de aniversário|abrir um presente|embrulhar um presente|montar a árvore de Natal|enfeitar a casa|acender a churrasqueira|jogar videogame|assistir a um filme de terror|chorar vendo novela|mandar mensagem|gravar um áudio longo|atender o telefone|cair da cadeira|acordar atrasado|desligar o despertador|perder a hora|correr para pegar o elevador|ficar preso no elevador|fazer uma entrevista de emprego|apresentar um trabalho|dormir na reunião|chegar atrasado|esquecer o nome de alguém|encontrar o ex|tirar carteira de motorista|fazer baliza|levar uma multa|ir ao dentista|tomar vacina|medir a febre|passar protetor solar|se queimar no sol|entrar no mar gelado|construir castelo de areia|pegar onda|ser picado por mosquito|matar uma barata|fugir de uma abelha|ver um rato|fazer as malas|perder a mala|passar pelo raio-x do aeroporto|dormir no avião|enjoar no barco|andar de montanha-russa|ganhar na loteria|achar dinheiro no bolso|pagar com cartão|cartão recusado|pedir comida por aplicativo|cozinhar miojo|queimar a comida|derrubar café na roupa|dobrar lençol de elástico|desembaraçar o fone|carregar o celular|ficar sem bateria|procurar sinal de wi-fi|tirar foto de grupo|fazer careta|fazer uma videochamada|dar uma palestra|cantar no karaokê|dançar na chuva|andar na corda bamba|pular de paraquedas|andar a cavalo|tirar leite da vaca|pescar um peixe grande|montar uma barraca|acender uma fogueira|assar marshmallow|contar histórias de terror|ver uma estrela cadente|fazer um pedido|plantar uma árvore|cortar a grama|regar as plantas|lavar o carro|encher o pneu da bicicleta|aprender a andar de bicicleta|cair de bicicleta|soltar pipa|brincar de esconde-esconde|brincar de pega-pega|jogar amarelinha|pular elástico|jogar bolinha de gude|rodar pião|fazer guerra de travesseiros|fazer guerra de bola de neve|fazer um boneco de neve|escorregar no gelo|tomar chuva|abrir o guarda-chuva|guarda-chuva virar com o vento|pegar um táxi|dar gorjeta|ler o cardápio|chamar o garçom|comer com hashi|abrir uma garrafa de champanhe|fazer um brinde|discursar no casamento|jogar o buquê|pegar o buquê|dançar valsa|trocar alianças|pedir em casamento|levar um fora|primeiro encontro|conhecer a sogra|fazer faxina|desentupir a pia|consertar o chuveiro|montar um móvel|pendurar um quadro|pintar a parede|fazer mudança|carregar caixas|perder o controle remoto|cochilar no sofá|maratonar série|esperar o download|reiniciar o computador|esquecer a senha|levantar peso|correr na esteira|fazer abdominal|fazer flexão|fazer polichinelo|plantar bananeira|dar estrelinha|dar um mortal|cobrar um pênalti|defender um pênalti|comemorar um gol|levar cartão vermelho|apitar o jogo|fazer a ola no estádio|pedir autógrafo|tirar foto com famoso|desfilar na passarela|receber um prêmio|tropeçar no palco|esquecer a fala|ser aplaudido de pé|fazer o bebê arrotar|dar mamadeira|empurrar carrinho de bebê|buscar o filho na escola|fazer o dever de casa|levantar a mão na aula|apagar a lousa|comer a merenda|cortar o cabelo|pintar as unhas|fazer a barba|depilar a perna|passar fio dental|colocar lente de contato|procurar os óculos na cabeça|espremer a pasta de dente|tomar banho gelado|cantar no chuveiro|secar o cabelo|passar maquiagem|escolher a roupa|vestir calça apertada|amarrar o cadarço|perder um pé de meia|lavar a roupa|estender roupa no varal|recolher a roupa da chuva|passar a camisa|pregar um botão|costurar um rasgo|fazer a lista de compras|empurrar o carrinho de compras|pesar frutas no mercado|esquecer a sacola|carregar muitas sacolas|guardar as compras|preparar a marmita|esquentar no micro-ondas|lavar as mãos|tirar o lixo|separar o lixo reciclável|fugir do cachorro bravo|chamar o elevador|tocar o interfone|receber uma encomenda|abrir uma caixa de papelão|tropeçar no degrau|ser pego no flagra|fingir que está dormindo|fingir que não viu|esconder o presente|preparar uma festa surpresa|dar um susto em alguém|pedir pizza|dividir a conta|esquecer a carteira|procurar vaga para estacionar|ficar preso no trânsito|buzinar no trânsito|cantar no carro|errar o caminho|pedir informação|usar o GPS|pegar o metrô|segurar na barra do ônibus|dar lugar para idoso|cochilar no ônibus|perder o ponto de descer|andar na chuva sem guarda-chuva|pisar na poça|limpar o sapato|tirar o sapato na porta|chegar em casa cansado|cair na cama|fazer chá|tomar remédio|medir a pressão|arrumar o quarto|varrer debaixo do tapete|lavar o banheiro|dar comida para o gato|limpar a caixa de areia|passear no parque|alimentar os pombos|tomar sol|fazer piquenique|andar de bicicleta no parque|jogar frescobol na praia|enterrar alguém na areia|procurar conchas|vender picolé na praia|pegar jacaré no mar|nadar contra a correnteza|esquecer o protetor solar`},
+{id:'animais',name:'Animais',emoji:'🐘',words:`cachorro|gato|cavalo|vaca|porco|galinha|galo|pato|ganso|peru|ovelha|cabra|bode|coelho|rato|hamster|porquinho-da-índia|papagaio|periquito|calopsita|canário|arara|tucano|beija-flor|coruja|águia|gavião|falcão|urubu|pombo|pardal|andorinha|pinguim|avestruz|ema|flamingo|pavão|cisne|gaivota|pelicano|morcego|leão|tigre|onça-pintada|leopardo|guepardo|pantera|lobo|raposa|urso|urso-polar|panda|coala|canguru|macaco|gorila|chimpanzé|orangotango|mico-leão-dourado|bicho-preguiça|tamanduá|tatu|capivara|anta|quati|gambá|ouriço|porco-espinho|esquilo|castor|lontra|foca|leão-marinho|morsa|golfinho|baleia|tubarão|orca|polvo|lula|água-viva|estrela-do-mar|cavalo-marinho|caranguejo|siri|lagosta|camarão|ostra|peixe-palhaço|peixe-espada|arraia|piranha|pirarucu|sardinha|salmão|atum|bacalhau|tartaruga|jabuti|cobra|jiboia|sucuri|cascavel|lagarto|camaleão|iguana|jacaré|crocodilo|sapo|rã|perereca|salamandra|dinossauro|elefante|girafa|zebra|rinoceronte|hipopótamo|camelo|dromedário|lhama|alpaca|búfalo|bisão|alce|veado|rena|javali|hiena|chacal|suricato|toupeira|minhoca|lesma|caracol|formiga|abelha|vespa|marimbondo|borboleta|mariposa|mosca|mosquito|barata|grilo|gafanhoto|louva-a-deus|joaninha|besouro|vaga-lume|libélula|cupim|pulga|piolho|carrapato|aranha|escorpião|centopeia|ornitorrinco|pica-pau|sabiá|bem-te-vi|joão-de-barro|quero-quero|galinha-d'angola|codorna|ararinha-azul|boto-cor-de-rosa|peixe-boi|lobo-guará|cervo|gnu|antílope|impala|dragão-de-komodo|tarântula|coiote|puma|lince|texugo|furão|chinchila|axolote|tiranossauro|pterodáctilo|mamute|tigre-dente-de-sabre|cavalo-marinho-pigmeu|enguia|peixe-baiacu|cachalote|krill|marreco|seriema|garça|tuiuiú|carcará|curió|pintassilgo|cardeal|gralha|corvo|melro|faisão|cegonha|abutre|condor|lebre|porco-do-mato|ratazana|sagui|bugio|lêmure|babuíno|mandril|panda-vermelho|guaxinim|doninha|arminho|vison|marmota|chihuahua|poodle|pastor-alemão|buldogue|dálmata|vira-lata|gato siamês|pônei|burro|mula|jumento|touro|bezerro|pintinho|leitão|cordeiro|potro|filhote|girino|lagarta|casulo|bicho-da-seda|percevejo|traça|bicho-pau|tatu-bola|sanguessuga|camarão-louva-a-deus|caramujo|mexilhão|vieira|ouriço-do-mar|coral|anêmona`},
+{id:'profissoes',name:'Profissões',emoji:'👩‍⚕️',words:`médico|enfermeiro|dentista|veterinário|professor|advogado|juiz|policial|bombeiro|soldado|piloto de avião|comissário de bordo|motorista|taxista|motoboy|carteiro|entregador|cozinheiro|chef de cozinha|garçom|padeiro|açougueiro|confeiteiro|barista|bartender|sommelier|agricultor|pescador|jardineiro|pedreiro|eletricista|encanador|carpinteiro|marceneiro|pintor de paredes|mecânico|engenheiro|arquiteto|cientista|astronauta|astrônomo|químico|biólogo|arqueólogo|paleontólogo|historiador|jornalista|repórter|fotógrafo|cinegrafista|apresentador de TV|ator|atriz|cantor|músico|maestro|DJ|bailarino|palhaço|mágico|malabarista|acrobata|equilibrista|domador de leões|ventríloquo|mímico|escritor|poeta|tradutor|intérprete de libras|bibliotecário|secretária|recepcionista|telefonista|contador|economista|banqueiro|caixa de banco|corretor de imóveis|vendedor|camelô|feirante|frentista|porteiro|zelador|faxineiro|gari|segurança|detetive|espião|guarda de trânsito|salva-vidas|guia turístico|cabeleireiro|barbeiro|manicure|maquiador|esteticista|massagista|personal trainer|nutricionista|psicólogo|fisioterapeuta|farmacêutico|cirurgião|pediatra|parteira|babá|cuidador de idosos|costureira|alfaiate|sapateiro|estilista|modelo|designer|programador|youtuber|influenciador digital|jogador de futebol|técnico de futebol|árbitro|goleiro|tenista|lutador|boxeador|jóquei|surfista|skatista|alpinista|mergulhador|capitão de navio|marinheiro|pirata|cowboy|vaqueiro|pastor de ovelhas|apicultor|lenhador|minerador|ferreiro|relojoeiro|joalheiro|chaveiro|vidraceiro|florista|leiloeiro|padre|freira|prefeito|presidente|deputado|diplomata|rei|rainha|príncipe|princesa|cavaleiro medieval|mordomo|coveiro|dublê|dublador|roteirista|diretor de cinema|produtor musical|locutor de rádio|narrador de futebol|meteorologista|geólogo|oceanógrafo|piloto de Fórmula 1|caminhoneiro|maquinista de trem|operador de guindaste|tatuador|grafiteiro|escultor|ceramista|artesão|pipoqueiro|sorveteiro|engraxate|flanelinha|lavador de carros|passeador de cães|adestrador|tratador de zoológico|veterinário de zoológico|instrutor de autoescola|instrutor de mergulho|professor de dança|professor de educação física|diretor da escola|inspetor de alunos|merendeira|motorista de ônibus|cobrador de ônibus|controlador de voo|pedagogo|fonoaudiólogo|oftalmologista|dermatologista|anestesista|socorrista|paramédico|perito criminal|delegado|carcereiro|promotor|escrivão|tabelião|oficial de justiça|vigia noturno|astrólogo|cartomante|vidente|sushiman|pizzaiolo|churrasqueiro|feirante de peixe|vendedor de seguros|operador de telemarketing|gerente de banco|caixa de supermercado|repositor|estoquista|empacotador|cientista maluco|inventor|bombeiro hidráulico|limpador de janelas|limpador de chaminé|escalador de prédios|carregador de piano|motorista de caminhão de lixo|sacoleira|chapeleiro|tecelão|oleiro|seringueiro|garimpeiro|vaqueiro de rodeio|peão de boiadeiro|domador de cavalos|ferrador|marchand|curador de museu|restaurador de obras|bailarina clássica|cantor de ópera|regente de coral|baterista|guitarrista|pianista|violinista|saxofonista|sanfoneiro|repentista|cordelista|humorista|comediante de stand-up|animador de festa|recreador infantil|Papai Noel de shopping|mascote de time|homem-estátua|artista de rua`},
+{id:'esportes',name:'Esportes e brincadeiras',emoji:'⚽',words:`futebol|vôlei|basquete|handebol|tênis|tênis de mesa|badminton|beisebol|golfe|rúgbi|futebol americano|hóquei no gelo|polo aquático|natação|nado sincronizado|saltos ornamentais|ginástica artística|ginástica rítmica|trampolim|atletismo|maratona|corrida com obstáculos|salto em altura|salto com vara|salto em distância|arremesso de peso|lançamento de dardo|lançamento de disco|levantamento de peso|boxe|judô|karatê|taekwondo|jiu-jítsu|capoeira|sumô|luta greco-romana|esgrima|arco e flecha|tiro ao alvo|ciclismo|mountain bike|BMX|skate|patins|patinação no gelo|patinação artística|curling|esqui|snowboard|surfe|bodyboard|windsurfe|kitesurfe|stand up paddle|canoagem|remo olímpico|vela|mergulho|pesca esportiva|escalada|rapel|tirolesa|paraquedismo|asa-delta|parapente|bungee jump|rafting|trilha|equitação|hipismo|xadrez|damas|dominó|baralho|truco|bingo|sinuca|boliche|dardos|pingue-pongue|queimada|frescobol|futevôlei|beach tennis|peteca|cabo de guerra|corrida de saco|ovo na colher|dança das cadeiras|esconde-esconde|pega-pega|amarelinha|bambolê|ioiô|pipa|pião|bolinha de gude|cama elástica|gangorra|balanço|escorregador|carrossel|roda-gigante|montanha-russa|trem fantasma|carrinho de bate-bate|pescaria|quebra-cabeça|palavras cruzadas|sudoku|videogame|karaokê|piquenique|acampamento|crossfit|pilates|yoga|zumba|spinning|musculação|parkour|slackline|Fórmula 1|motocross|kart|rali|triatlo|decatlo|corrida de cavalos|rodeio|bocha|frisbee|pular corda dupla|estátua|morto-vivo|batata quente|telefone sem fio|cabra-cega|passa anel|mímica|forca|jogo da velha|adedanha|stop|cinco marias|bafo|taco|bets|polícia e ladrão|cobra-cega|carrinho de rolimã|perna de pau|pula-pula|tobogã|boia cross|caça ao tesouro|guerra de água|guerra de balão de água|dança da laranja|corrida de revezamento|lançamento de martelo|marcha atlética|nado borboleta|nado costas|nado peito|nado crawl|mergulho livre|apneia|wakeboard|esqui aquático|jet ski|vôlei de praia|basquete de rua|futsal|futebol de botão|pebolim|totó|tênis de praia|squash|lacrosse|críquete|hóquei de grama|softbol|pole dance|break dance|ginástica olímpica|argolas|barra fixa|cavalo com alças|trave de equilíbrio|paralelas|maratona aquática|canoa havaiana|corrida de aventura|orientação|escalada indoor|boulder|airsoft|paintball|laser tag|patinete|longboard|half-pipe|rolê de bike|cicloturismo`},
+{id:'objetos',name:'Objetos',emoji:'🪑',words:`cadeira|mesa|sofá|cama|travesseiro|cobertor|lençol|colchão|armário|guarda-roupa|cômoda|estante|prateleira|gaveta|espelho|quadro|relógio|despertador|abajur|lâmpada|lustre|ventilador|ar-condicionado|aquecedor|televisão|controle remoto|rádio|telefone|celular|computador|notebook|tablet|teclado|mouse|impressora|fone de ouvido|caixa de som|câmera fotográfica|carregador|tomada|extensão|pilha|lanterna|vela|fósforo|isqueiro|geladeira|freezer|fogão|forno|micro-ondas|liquidificador|batedeira|torradeira|cafeteira|chaleira|panela|frigideira|panela de pressão|concha|espátula|colher|garfo|faca|prato|copo|xícara|caneca|tigela|bandeja|jarra|garrafa|garrafa térmica|abridor de latas|saca-rolhas|ralador|peneira|escorredor de macarrão|rolo de massa|tábua de corte|avental|luva de cozinha|pano de prato|esponja|detergente|vassoura|rodo|pá de lixo|balde|esfregão|aspirador de pó|lixeira|saco de lixo|máquina de lavar|varal|prendedor de roupa|ferro de passar|tábua de passar|cabide|cesto de roupa|toalha|sabonete|shampoo|condicionador|escova de dente|pasta de dente|fio dental|pente|escova de cabelo|secador de cabelo|chapinha|barbeador|cotonete|papel higiênico|desodorante|perfume|batom|esmalte|pinça|cortador de unha|tesoura|chuveiro|banheira|privada|pia|torneira|ralo|desentupidor|tapete|cortina|persiana|almofada|vaso de flor|regador|mangueira de jardim|cortador de grama|pá|enxada|ancinho|carrinho de mão|escada|martelo|prego|parafuso|chave de fenda|alicate|serrote|furadeira|trena|fita adesiva|cola|grampeador|clipe|caneta|lápis|borracha|apontador|régua|caderno|livro|agenda|calculadora|mochila|estojo|giz|lousa|globo terrestre|mapa|bússola|lupa|binóculo|telescópio|microscópio|guarda-chuva|bengala|chave|cadeado|corrente|corda|barbante|agulha|linha de costura|botão|zíper|alfinete|dedal|carteira|bolsa|mala|cofrinho|moeda|cartão de crédito|envelope|carta|selo|caixa|presente|balão|bexiga|confete|serpentina|apito|sino|campainha|berço|chupeta|mamadeira|fralda|carrinho de bebê|chocalho|ursinho de pelúcia|boneca|carrinho de brinquedo|bola|dado|espada|escudo|coroa|trono|varinha mágica|vassoura de bruxa|caldeirão|bola de cristal|lâmpada mágica|tapete voador|baú do tesouro|âncora|leme|boia|prancha de surfe|óculos de sol|óculos de natação|snorkel|pé de pato|cadeira de praia|guarda-sol|cooler|rede de descanso|barraca|saco de dormir|churrasqueira|espeto|grelha|carvão|extintor|alarme|câmera de segurança|algema|megafone|microfone|cavalete|pincel|tinta|rolo de pintura|aquário|gaiola|coleira|casinha de cachorro|ração|poste|semáforo|placa de trânsito|cone|bueiro|banco de praça|chafariz|estátua|cata-vento|ampulheta|termômetro|balança|seringa|estetoscópio|curativo|muleta|cadeira de rodas|maca|gesso|sacola|saco de pancada|halteres|esteira|bicicleta ergométrica|colchonete|corda de pular|apito de juiz|cronômetro|troféu|medalha|bandeira|tapete de yoga|pote de vidro|tampa de panela|filtro de café|coador|forma de bolo|batedor de ovos|pilão|moedor de pimenta|saleiro|paliteiro|guardanapo|toalha de mesa|vela de aniversário|bolo de aniversário|chapéu de festa|língua de sogra|piñata|fogos de artifício|estalinho|mola maluca|massinha de modelar|giz de cera|lápis de cor|cola bastão|tesoura sem ponta|fita métrica|crachá|carimbo|post-it|pasta de arquivo|mouse pad|webcam|pendrive|controle de videogame|joystick|óculos 3D|roteador|antena parabólica|interfone|olho mágico|maçaneta|fechadura|campainha de bicicleta|retrovisor|volante|cinto de segurança|estepe|macaco de carro|triângulo de sinalização|capacete de moto|cadeirinha de bebê|tapete de banheiro|cortina de box|porta-retrato|álbum de fotos|diário|cofre|ventilador de teto|umidificador|purificador de água|filtro de barro|bule|açucareiro|leiteira|sanduicheira|grill|fritadeira elétrica|panela elétrica|mixer|processador de alimentos|espremedor de laranja|abridor de garrafa|quebra-nozes|palito de dente|canudo|marmita|lancheira|squeeze|cantil|pochete|guarda-volumes|carrinho de feira|cesta de piquenique`},
+{id:'comidas',name:'Comidas e bebidas',emoji:'🍕',words:`arroz|feijão|farofa|macarrão|lasanha|pizza|hambúrguer|cachorro-quente|batata frita|purê de batata|coxinha|pastel|empada|esfiha|quibe|pão de queijo|pão francês|pão de forma|torrada|misto-quente|sanduíche|tapioca|cuscuz|omelete|ovo frito|ovo cozido|bife|frango assado|frango frito|churrasco|picanha|linguiça|costela|feijoada|moqueca|acarajé|vatapá|bobó de camarão|baião de dois|galinhada|escondidinho|strogonoff|risoto|sushi|temaki|yakisoba|lámen|taco mexicano|burrito|paella|fondue|salada|sopa|caldo verde|canja|pamonha|curau|milho cozido|pipoca|pé de moleque|paçoca|quentão|vinho quente|canjica|arroz-doce|cocada|quindim|brigadeiro|beijinho|cajuzinho|pudim|mousse de maracujá|bolo de cenoura|bolo de chocolate|bolo de fubá|torta de limão|cheesecake|sorvete|picolé|açaí|milk-shake|churros|sonho|donut|panqueca|waffle|crepe|biscoito|bolacha recheada|chocolate|bala|chiclete|pirulito|algodão-doce|maçã do amor|gelatina|iogurte|queijo|requeijão|manteiga|presunto|salame|mortadela|bacon|mel|geleia|doce de leite|leite condensado|café|chá|leite|achocolatado|suco de laranja|limonada|caipirinha|cerveja|vinho|champanhe|refrigerante|água de coco|água com gás|chimarrão|tereré|caldo de cana|vitamina de banana|chocolate quente|cappuccino|café com leite|energético|banana|maçã|laranja|uva|morango|abacaxi|melancia|melão|manga|mamão|pera|pêssego|ameixa|cereja|kiwi|limão|maracujá|goiaba|caju|acerola|jabuticaba|pitanga|cupuaçu|graviola|carambola|figo|coco|abacate|framboesa|mirtilo|tangerina|romã|alface|tomate|cebola|alho|cenoura|batata|batata-doce|mandioca|abóbora|abobrinha|berinjela|pepino|pimentão|brócolis|couve-flor|couve|repolho|espinafre|rúcula|beterraba|rabanete|milho|ervilha|vagem|quiabo|jiló|chuchu|cogumelo|azeitona|pimenta|salsinha|cebolinha|coentro|manjericão|gengibre|canela|sal|açúcar|azeite|vinagre|ketchup|mostarda|maionese|molho de tomate|amendoim|castanha-de-caju|castanha-do-pará|nozes|amêndoa|pistache|granola|aveia|cereal matinal|pão de mel|rapadura|virado à paulista|arroz carreteiro|pão com mortadela|x-tudo|peixe frito|bolinho de chuva|bolinho de bacalhau|pastel de feira|caldo de feijão|torresmo|mandioca frita|polenta frita|carne de sol|arroz de forno|frango com quiabo|tutu de feijão|feijão tropeiro|pão de alho|espetinho|queijo coalho|cachorro-quente prensado|salgadinho|batata chips|nuggets|lasanha de berinjela|macarrão instantâneo|pão doce|rosca|sonho de padaria|bomba de chocolate|carolina|bem-casado|olho de sogra|bolo de pote|petit gâteau|banana split|sundae|casquinha de sorvete|raspadinha|chup-chup|geladinho|sacolé|mingau|vitamina de abacate|salada de frutas|torta de frango|empadão|bauru|beirute|quiche|bruschetta|carpaccio|ceviche|guacamole|nachos|hot pot|dim sum|rolinho primavera|guioza|tempurá|falafel|homus|kebab|croissant|baguete|pretzel|bagel|muffin|cookie|brownie|macarons|tiramisù|crème brûlée|profiteroles|pão sírio|chá gelado|mate gelado|suco de uva|suco verde|kombucha|leite de coco|leite de amêndoas|batida de coco|chope|whisky|tequila|saquê|drink com guarda-chuvinha`},
+{id:'lugares',name:'Lugares',emoji:'🗺️',words:`praia|montanha|floresta|deserto|selva|ilha|cachoeira|rio|lago|caverna|vulcão|fazenda|sítio|cidade|vila|escola|faculdade|biblioteca|museu|teatro|cinema|shopping|supermercado|feira|padaria|açougue|farmácia|hospital|posto de saúde|consultório|delegacia|prisão|tribunal|prefeitura|banco|correio|restaurante|lanchonete|bar|boate|academia|estádio|ginásio|piscina|parque|praça|zoológico|aquário de peixes|circo|parque de diversões|igreja|castelo|palácio|pirâmide|farol|porto|aeroporto|rodoviária|estação de trem|metrô|ponto de ônibus|posto de gasolina|oficina mecânica|lava-rápido|estacionamento|garagem|cozinha|banheiro|quarto|sala de estar|varanda|quintal|jardim|sótão|porão|escritório|elevador|escada rolante|hotel|pousada|camping|cemitério|salão de beleza|barbearia|lavanderia|sorveteria|pizzaria|churrascaria|hamburgueria|cafeteria|livraria|papelaria|loja de brinquedos|pet shop|clínica veterinária|laboratório|fábrica|usina|mina|plataforma de petróleo|navio|submarino|estação espacial|Lua|Marte|espaço sideral|Polo Norte|Antártida|iglu|aldeia|condomínio|mansão|casa na árvore|casa mal-assombrada|labirinto|ponte|túnel|estrada|autódromo|pista de skate|quadra|campo de futebol|sala de aula|sala de espera|UTI|maternidade|berçário|creche|asilo|mercado de peixe|ferro-velho|lixão|esgoto|Cristo Redentor|Pão de Açúcar|Torre Eiffel|Coliseu|Muralha da China|Estátua da Liberdade|Cataratas do Iguaçu|Amazônia|Pantanal|Lençóis Maranhenses|Fernando de Noronha|Avenida Paulista|Copacabana|Big Ben|Machu Picchu|Taj Mahal|Las Vegas|Paris|Nova York|Tóquio|Egito|Veneza|Londres|Roma|Grécia|Japão|China|Índia|Austrália|Havaí|Caribe|Alasca|Sibéria|Saara|Himalaia|Everest|Monte Fuji|Rio de Janeiro|Salvador|Bahia|Nordeste|Gramado|Bonito|Foz do Iguaçu|Ouro Preto|Brasília|Manaus|Florianópolis|Maracanã|Sambódromo|Ibirapuera|Pelourinho|Chapada Diamantina|Jericoacoara|Porto de Galinhas|Beto Carrero|Hollywood|Amsterdã|Barcelona|Buenos Aires|Machu Picchu Peru|Ilha de Páscoa|Triângulo das Bermudas|Atlântida|Polo Sul|planetário|observatório|teleférico do Pão de Açúcar|cassino|spa|sauna|motel de estrada|parque aquático|pista de patinação|boliche do bairro|lan house|fliperama|karaokê do bairro|bar de praia|quiosque|barraca de praia|feira de artesanato|mercado municipal|camarote|arquibancada|vestiário|bastidores|camarim|palco|estúdio de TV|estúdio de gravação|redação de jornal|sala de reunião|cartório|consulado|embaixada|quartel|base militar|corpo de bombeiros|pronto-socorro|centro cirúrgico|necrotério|templo|mesquita|sinagoga|mosteiro|convento|catedral|ruínas|sítio arqueológico|templo maia|ilha deserta|oásis|savana africana|recife de coral|fundo do mar|naufrágio|navio pirata|cais|marina|praia de nudismo|trilha na mata|mirante|topo da montanha|pico nevado|estação de esqui|chalé|cabana|casa de praia|casa de campo|apartamento|kitnet|república de estudantes|dormitório|hostel|lavabo|closet|despensa|área de serviço|lavanderia de casa|piscina de bolinhas|salão de festas|buffet infantil|brinquedoteca|parquinho|caixa de areia|horta|estufa|celeiro|galinheiro|chiqueiro|curral|estábulo|pasto|plantação de café|vinícola|cervejaria|padaria artesanal|doceria|confeitaria`},
+{id:'natureza',name:'Natureza',emoji:'🌈',words:`sol|lua|estrela|nuvem|chuva|garoa|tempestade|trovão|relâmpago|raio|arco-íris|neve|granizo|geada|neblina|vento|furacão|tornado|terremoto|tsunami|enchente|seca|onda|maré|areia|pedra|lava|fogo|fumaça|gelo|iceberg|geleira|eclipse|cometa|meteoro|planeta|galáxia|buraco negro|constelação|aurora boreal|pôr do sol|nascer do sol|orvalho|folha|flor|rosa|girassol|margarida|orquídea|tulipa|cacto|palmeira|coqueiro|bambu|árvore|ipê|samambaia|musgo|raiz|semente|galho|tronco|espinho|grama|trigo|algodão|bananeira|outono|inverno|primavera|verão|calor|frio|poça d'água|lama|redemoinho|avalanche|deslizamento de terra|duna|pântano|mangue|savana|cerrado|caatinga|pampa|lua cheia|lua minguante|lua crescente|lua nova|estrela cadente|via láctea|asteroide|satélite natural|Saturno|Júpiter|Terra|Vênus|Mercúrio|Netuno|Urano|Plutão|sistema solar|maremoto|ventania|brisa|ciclone|ressaca do mar|cânion|penhasco|vale|colina|planície|planalto|gruta|geiser|fonte termal|riacho|córrego|nascente|cachoeira gigante|lagoa|oceano|mar|golfo|baía|península|arquipélago|recife|atol|tronco caído|cogumelo venenoso|planta carnívora|vitória-régia|seringueira|pau-brasil|araucária|baobá|sequoia|carvalho|pinheiro|eucalipto|salgueiro-chorão|cerejeira|jacarandá|lírio|violeta|hortênsia|lavanda|dente-de-leão|trevo de quatro folhas|hera|trepadeira|erva daninha|folha seca|pinha|bolota|mel de abelha|colmeia|teia de aranha|formigueiro|ninho de passarinho|toca de coelho|pegada na areia|concha|pérola|cristal|diamante|ouro|esmeralda|rubi|areia movediça|correnteza|cachoeira congelada|floco de neve|pingente de gelo|céu estrelado|céu nublado|dia ensolarado|noite de lua cheia|queimada|fogueira de acampamento|vaga-lumes à noite`},
+{id:'sentimentos',name:'Sentimentos e gestos',emoji:'😱',words:`alegria|tristeza|raiva|medo|nojo|surpresa|vergonha|ciúme|inveja|saudade|amor|paixão|ódio|tédio|preguiça|cansaço|sono|fome|sede|ansiedade|nervosismo|calma|alívio|orgulho|culpa|arrependimento|confusão|curiosidade|desconfiança|timidez|coragem|euforia|empolgação|frustração|decepção|esperança|gratidão|solidão|susto|pânico|constrangimento|desespero|felicidade|paz|gargalhada|choro|birra|mau humor|bom humor|tontura|enjoo|dor de cabeça|dor de barriga|dor de dente|coceira|cócegas|frio na barriga|arrepio|soluço|espirro|bocejo|piscadinha|beicinho|cara feia|cara de paisagem|cara de pau|olhar de peixe morto|revirar os olhos|cara de sono|sorriso amarelo|ficar vermelho|ficar de boca aberta|roer as unhas|bater o pé|cruzar os braços|dar de ombros|fazer biquinho|mandar beijo|fazer joinha|fazer sinal de paz|coração com as mãos|dar um soquinho|bater na mão|dar tchau|chamar com o dedo|fazer silêncio|pedir licença|pedir desculpas|balançar a cabeça dizendo não|balançar a cabeça dizendo sim|cruzar os dedos|contar nos dedos|ficar de castigo|fazer pirraça|fazer drama|ser dramático|ter uma ideia|ficar pensativo|esquecer algo|lembrar de repente|estar com pressa|estar perdido|estar apaixonado|levar um susto|ficar emocionado|chorar de rir|rir de nervoso|ter um ataque de riso|ficar com ciúmes|morrer de vergonha|estar de ressaca|ficar bravo|explodir de raiva|contar até dez|respirar fundo|se acalmar|estar estressado|ficar entediado|estar empolgado|estar com frio|estar com calor|estar com medo do escuro|ter pesadelo|ter um sonho bom|ser fofoqueiro|ser mão de vaca|ser exibido|ser metido|ser tímido|ser bagunceiro|ser organizado|ser atrapalhado|ser desastrado|ser preguiçoso|ser corajoso|ser medroso|ser curioso|ser teimoso|ser mandão|ser carente|ser sortudo|ser azarado|estar nas nuvens|estar com a pulga atrás da orelha|chorar sobre o leite derramado|pisar em ovos|engolir sapo|ficar de queixo caído|ficar com água na boca|ficar de cabelo em pé|perder a cabeça|soltar fogos de alegria|dar risada|dar bronca|fazer cara de inocente|fingir surpresa|fingir que está chorando|ser pego mentindo`},
+{id:'fantasia',name:'Folclore, fantasia e festas',emoji:'🧚',words:`carnaval|samba|frevo|forró|axé|pagode|funk|sertanejo|bossa nova|maracatu|bumba meu boi|quadrilha|festa junina|fogueira de São João|Saci-Pererê|Curupira|Iara|Mula sem cabeça|Boitatá|Boto cor-de-rosa da lenda|Cuca|lobisomem|vampiro|fantasma|bruxa|zumbi|múmia|sereia|unicórnio|dragão|fada|duende|gnomo|elfo|gigante|ogro|centauro|minotauro|Papai Noel|Coelhinho da Páscoa|Fada do Dente|anjo|diabinho|super-herói|ninja|samurai|viking|gladiador|faraó|mosqueteiro|robô|alienígena|caubói|xerife|bandido|escola de samba|mestre-sala|porta-bandeira|bateria de escola de samba|passista|trio elétrico|bloco de rua|abadá|marchinha de carnaval|Réveillon|pular sete ondas|Natal|Páscoa|Ano Novo|Dia das Mães|Dia dos Pais|Dia das Crianças|Halloween|aniversário|casamento|formatura|chá de bebê|chá revelação|batizado|Oktoberfest|Festival de Parintins|Copa do Mundo|Olimpíadas|novela|pelada de rua|roda de samba|roda de capoeira|cafezinho|jeitinho brasileiro|gambiarra|puxadinho|fofoca|simpatia|olho gordo|superstição|gato preto|passar debaixo da escada|quebrar o espelho|bater na madeira|literatura de cordel|repente|bruxa malvada|madrasta má|príncipe encantado|princesa na torre|sapo que vira príncipe|lobo mau|três porquinhos|chapeuzinho|gênio da lâmpada|pirata de perna de pau|capitão gancho|tesouro enterrado|mapa do tesouro|caveira|esqueleto|abóbora de Halloween|doces ou travessuras|fantasia de carnaval|baile de máscaras|desfile de carnaval|rei momo|rainha da bateria|amigo secreto|ceia de Natal|peru de Natal|panetone|rabanada|árvore de Natal|presépio|renas do Papai Noel|trenó do Papai Noel|duende do Papai Noel|meia de Natal|ovo de Páscoa|caça aos ovos|pau de sebo|correio elegante|casamento caipira|pescaria de festa junina|barraca do beijo|cadeia de festa junina|balão de São João|bandeirinhas|chapéu de palha|cavalo de pau|bicho-papão|homem do saco|loira do banheiro|cuca que vem pegar|sereia do mar|dragão cuspindo fogo|cavaleiro e dragão|bruxa na vassoura|feitiço|poção mágica|maldição|varinha de condão|abracadabra|tirar coelho da cartola|serrar a assistente|truque de cartas|hipnotizador|cartomante de feira|bola de cristal mágica|leitura de mão|horóscopo|homem invisível|homem-bala|mulher barbada|engolidor de espadas|cuspidor de fogo|domador de circo|trapezista|globo da morte|palhaço de circo|picadeiro|lona do circo|ilusionista|zumbi andando|vampiro com sede|múmia acordando|frankenstein|monstro do lago|pé-grande|abominável homem das neves|ET|disco voador pousando|invasão alienígena|robô dançando|ciborgue|viajante do tempo|máquina do tempo|super-força|invisibilidade|visão de raio-x|teletransporte|capa voadora|vilão|herói salvando o dia|cientista do mal|ninja invisível|samurai com espada|viking no barco|gladiador na arena|cavaleiro da távola|rei no trono|bobo da corte|princesa dormindo|beijo de amor verdadeiro|sapatinho de cristal|abóbora que vira carruagem|espelho mágico|maçã envenenada|cabelo comprido na torre|feijão mágico|ganso dos ovos de ouro|pote de ouro no arco-íris|trevo da sorte|ferradura da sorte|pé de coelho|amuleto|figa`},
+{id:'musica',name:'Música e instrumentos',emoji:'🎸',words:`violão|guitarra|contrabaixo elétrico|bateria musical|piano|órgão|violino|viola|violoncelo|harpa|flauta|flauta doce|clarinete|saxofone|trompete|trombone|tuba|gaita|acordeão|ukulele|bandolim|banjo|xilofone|tambor|bumbo|castanholas|maracas|gongo|sintetizador|toca-discos|vitrola|orquestra|banda|coral|show de rock|ópera|balé|rap|beatbox|guitarra imaginária|bater cabeça no show|berimbau|pandeiro|cavaquinho|cuíca|tamborim|agogô|sanfona|zabumba|triângulo|reco-reco|surdo|atabaque|apito de samba|caixa de música|metrônomo|partitura|batuta|fone de DJ|mesa de som|pedal de guitarra|baqueta|palheta|afinar o violão|trocar a corda|solo de guitarra|solo de bateria|show acústico|serenata|música clássica|rock pesado|reggae|tango|salsa|valsa|bolero|lambada|axé music|sertanejo universitário|funk carioca|forró pé de serra|samba de roda|pagode de mesa|ópera de sabão|musical da Broadway|banda marcial|fanfarra|bateria de escola|coral de igreja|cantor de banheiro|show no estádio|mosh|crowd surfing|isqueiro no show|pedir bis|autógrafo do cantor|fã gritando|lip sync|playback|dança do robô|moonwalk|passinho|dança do créu|quadradinho|dança do ventre|sapateado|flamenco|hip hop|dança de salão|forrozinho agarrado`},
+{id:'transportes',name:'Transportes',emoji:'🚗',words:`carro|moto|bicicleta|ônibus|caminhão|trem|avião|helicóptero|barco|lancha|jet ski aquático|canoa|caiaque|foguete|disco voador|balão de ar quente|dirigível|planador|teleférico|bondinho|bonde|ambulância|viatura de polícia|caminhão de bombeiros|trator|escavadeira|guindaste|rolo compressor|empilhadeira|carro de corrida|limusine|conversível|jipe|kombi|fusca|táxi|patinete elétrico|monociclo|triciclo|riquixá|carroça|charrete|carrinho de supermercado|trenó|motoneve|hovercraft|iate|transatlântico|navio de cruzeiro|balsa|jangada|gôndola|caminhão de mudança|caminhão de lixo|carro-forte|ônibus escolar|ônibus de dois andares|trem-bala|vassoura voadora|carro voador|nave espacial|ônibus espacial|tanque de guerra|porta-aviões|bicicleta tandem|velotrol|carrinho de pipoca|food truck|motorhome|trailer|reboque|guincho|caminhão-tanque|betoneira|colheitadeira|carro de golfe|kart de corrida|moto de trilha|quadriciclo|buggy|bugre de praia|tuk-tuk|cavalo de carga|elefante de carga|carro alegórico|trem de carga|maria-fumaça|metrô lotado|avião de papel|aeromodelo|drone de entrega|paraquedas|tirolesa urbana|esteira rolante|escada de incêndio|carrinho de mão de obra|barco a remo|barco a vela|navio pirata de brinquedo|submarino amarelo|bote inflável|boia de piscina|prancha de stand up`},
+{id:'roupas',name:'Roupas e acessórios',emoji:'👗',words:`camiseta|camisa|calça|bermuda|short|saia|vestido|blusa|casaco|jaqueta|moletom|suéter|colete|terno|gravata|gravata-borboleta|smoking|pijama|roupão|meia|meia-calça|biquíni|maiô|sunga|saída de praia|macacão|jardineira|uniforme|fantasia|capa de chuva|capa de super-herói|par de tênis|sapato|sandália|chinelo|bota|galocha|salto alto|pantufa|chuteira|chapéu|boné|gorro|touca|capacete|tiara|faixa de cabelo|presilha|laço de cabelo|cachecol|luvas|óculos de grau|lente de contato|relógio de pulso|pulseira|colar|brinco|anel|aliança|piercing|broche|cinto|suspensório|leque|máscara|peruca|bigode falso|nariz de palhaço|cartola|monóculo|quimono|poncho|sombrero|turbante|boina|viseira|tapa-olho|tamanco|véu de noiva|vestido de noiva|beca de formatura|toga|jaleco|farda|roupa de mergulho|roupa de astronauta|armadura|saia rodada|vestido de festa|vestido longo|minissaia|calça jeans|calça legging|calça de moletom|blazer|sobretudo|parca|corta-vento|regata|cropped|body|camisola|camisa de time|camisa social|camisa havaiana|bata|kaftan|tutu de bailarina|sapatilha de balé|patins de rodinha|coturno|botina|alpargata|mocassim|sapato de palhaço|chapéu de cowboy|chapéu de bruxa|chapéu de pirata|coroa de flores|arco de cabelo|bandana|lenço|xale|echarpe|meia arrastão|polaina|munhequeira|joelheira|caneleira|luva de boxe|luva de goleiro|avental de churrasco|touca de natação|touca de banho|máscara de dormir|máscara de mergulho|óculos de esqui|protetor de ouvido|bolsa de mão|carteira de couro|mochila de rodinha|mala de viagem|frasqueira|nécessaire|guarda-chuva colorido|bengala elegante`},
+{id:'tecnologia',name:'Tecnologia',emoji:'📱',words:`selfie|emoji|hashtag|meme|live|podcast|algoritmo|senha|wi-fi|bluetooth|power bank|aplicativo|notificação|curtir|compartilhar|comentar|seguir|deixar de seguir|bloquear|stalkear|stories|figurinha|mensagem de áudio|print de tela|captcha|robô aspirador|drone|realidade virtual|óculos de realidade virtual|inteligência artificial|chatbot|assistente virtual|smartwatch|impressora 3D|console de videogame|fliperama antigo|código de barras|QR code|pix|maquininha de cartão|caixa eletrônico|GPS|radar|satélite|antena|carro elétrico|carro autônomo|hacker|vírus de computador|spam|e-mail|webcam ligada|tela touch|tela quebrada|atualização|backup|download|upload|modo avião|modo silencioso|chamada de vídeo travando|internet caindo|computador travado|tela azul|mouse sem pilha|teclado sem fio|celular caindo na água|arroz para secar celular|carregador sumido|fone embolado|reconhecimento facial|digital no celular|nuvem de arquivos|streaming|maratona de série|jogo online|chat de voz|transmissão ao vivo|unboxing|tutorial|dancinha de rede social|desafio viral|vídeo curto|filtro de foto|filtro de cachorrinho|foto com flash|pau de selfie|ring light|tripé|microfone de lapela|gravar um vídeo|editar um vídeo|postar uma foto|apagar uma mensagem|mandar mensagem errada|grupo da família|corrente de mensagens|bom dia com flor|vídeo de gatinho|cancelar alguém|ganhar seguidores|virar meme|fake news|robô de atendimento|senha do wi-fi|roteador piscando|desligar e ligar de novo|calculadora científica|planilha|apresentação de slides|reunião online|microfone no mudo|esquecer a câmera ligada|compartilhar a tela|patinete compartilhado|bicicleta compartilhada|corrida de aplicativo|entrega por drone|casa inteligente|lâmpada inteligente|assistente de voz|alexa da casa|televisão inteligente|controle universal|videogame de dança|jogo de tiro|jogo de corrida|jogo de futebol|zerar o jogo|game over|subir de nível|chefão final`},
+{id:'corpo',name:'Corpo e saúde',emoji:'💪',words:`cabeça|cabelo|olho|nariz|boca|orelha|dente|língua|pescoço|ombro|braço|cotovelo|mão|dedo|unha|barriga|umbigo|costas|perna|joelho|pé|calcanhar|coração|pulmão|cérebro|esqueleto|músculo|sobrancelha|cílios|bochecha|queixo|bigode|barba|careca|sardas|covinha|espinha no rosto|dente de leite|aparelho nos dentes|gripe|resfriado|febre|injeção|comprimido|xarope|vacina|raio-x|dente mole|dente do siso|tirar sangue|ir ao médico|sala de espera do médico|ambulância chegando|cair e ralar o joelho|torcer o tornozelo|quebrar o braço|braço engessado|andar de muletas|dor nas costas|torcicolo|cãibra|câimbra na perna|bolha no pé|picada de abelha|alergia|nariz entupido|nariz escorrendo|garganta inflamada|perder a voz|rouquidão|olho roxo|galo na testa|queimadura de sol|unha encravada|caspa|piolho na cabeça|cabelo arrepiado|cabelo molhado|cabelo cacheado|cabelo liso|rabo de cavalo|trança|coque|franja|moicano|topete|dread|careca brilhando|músculo grande|barriga de tanquinho|barriga de chope|bíceps|tríceps|abdômen|alongamento|aquecimento|respiração|batimento cardíaco|suor|pele arrepiada|espreguiçar de manhã|estalar os dedos das mãos|estalar o pescoço|piscar os olhos|tapar os ouvidos|tapar o nariz|tapar a boca|morder a língua|bater o cotovelo|formigamento|perna dormente|dormir de mau jeito|acordar com o rosto marcado`},
+{id:'ditados',name:'Ditados e expressões',emoji:'💬',words:`água mole em pedra dura|quem não tem cão caça com gato|cão que ladra não morde|de grão em grão a galinha enche o papo|mais vale um pássaro na mão|quem tem boca vai a Roma|em casa de ferreiro espeto de pau|filho de peixe peixinho é|a pressa é inimiga da perfeição|quem espera sempre alcança|olho por olho|matar dois coelhos com uma cajadada|chutar o balde|enfiar o pé na jaca|pagar o pato|segurar vela|tirar o cavalinho da chuva|fazer vaquinha|dar com a língua nos dentes|ficar a ver navios|chorar as pitangas|cair a ficha|pisar na bola|dar uma mancada|botar a mão na massa|colocar a carroça na frente dos bois|ter um parafuso a menos|estar com a faca e o queijo na mão|dar o braço a torcer|meter o bedelho|engolir o choro|lavar a roupa suja|dar uma de João sem braço|fazer tempestade em copo d'água|bater as botas|abotoar o paletó|quebrar o galho|descascar o abacaxi|passar a perna|tirar onda|dar zebra|nadar e morrer na praia|ficar em cima do muro|jogar a toalha|vestir a camisa|dar o sangue|suar a camisa|cair do cavalo|dar com os burros n'água|arrastar a asa|dar bola|levar um toco|chover no molhado|falar pelos cotovelos|ter sangue de barata|estar com a corda no pescoço|com a cabeça nas nuvens|acordar com o pé esquerdo|estar morto de fome|morrer de rir|rodar a baiana|soltar a franga|mão de vaca|pão-duro|olho grande|dor de cotovelo|ficar de olho|abrir o jogo|dar uma de doido|fazer corpo mole|ficar de molho|pegar no pé|encher linguiça|enrolar|empurrar com a barriga|dormir no ponto|ver estrelas|tirar leite de pedra|procurar agulha no palheiro|ser a última bolacha do pacote|cair como uma luva|custar os olhos da cara|pôr a mão no fogo|tirar o chapéu|ficar com a pulga atrás da orelha|estar com a macaca|estar com a bola toda|estar na pior|ir para o olho da rua|botar para quebrar|chegar chegando|deitar e rolar|meter os pés pelas mãos|ficar a ver estrelas|virar a casaca|entrar pelo cano|ficar no vácuo|dar um perdido|dar um migué|fazer as unhas do gato|cutucar a onça com vara curta|amigo da onça|lágrimas de crocodilo|memória de elefante|sono de pedra|fome de leão|cabeça de vento|sangue quente|coração mole|mão boba|pé-frio|pé de valsa|boca de siri|lobo em pele de cordeiro|santo de casa não faz milagre|o gato subiu no telhado|quem ri por último ri melhor|depois da tempestade vem a bonança|a união faz a força|devagar se vai ao longe|o seguro morreu de velho|quem semeia vento colhe tempestade|deus ajuda quem cedo madruga|cada macaco no seu galho|uma andorinha só não faz verão|o hábito não faz o monge|para bom entendedor meia palavra basta|onde há fumaça há fogo|quem vê cara não vê coração|caiu na rede é peixe|em boca fechada não entra mosquito|gato escaldado tem medo de água fria|macaco velho não mete a mão em cumbuca|a cavalo dado não se olham os dentes|ladrão que rouba ladrão|o que os olhos não veem o coração não sente`},
+{id:'personagens',name:'Tipos de pessoas',emoji:'🧑‍🎤',words:`bebê chorão|criança birrenta|adolescente rebelde|vovó fofa|vovô ranzinza|tia do pavê|tio do churrasco|sogra brava|cunhado folgado|vizinho barulhento|vizinha fofoqueira|amigo atrasado|amiga ciumenta|colega puxa-saco|chefe mandão|estagiário perdido|professor bravo|aluno bagunceiro|nerd|atleta convencido|patricinha|mauricinho|roqueiro|surfista relaxado|hippie|gótico|emo|cowboy do interior|caipira|turista perdido|turista com câmera|motorista barbeiro|pedestre distraído|ciclista apressado|corredor de rua|rato de academia|marombeiro|blogueira fitness|influencer fazendo publi|youtuber gritando|gamer viciado|fã enlouquecido|torcedor fanático|juiz ladrão|goleiro frangueiro|artilheiro|técnico nervoso|narrador empolgado|repórter de rua|garçom atrapalhado|cliente chato|vendedor insistente|camelô gritando|feirante animado|motorista de aplicativo|motoboy apressado|entregador de pizza|cozinheiro estressado|crítico de comida|chef famoso|mágico atrapalhado|palhaço triste|mímico preso na caixa|estátua viva|cantor desafinado|dançarino desengonçado|rei do camarote|noiva nervosa|noivo atrasado|padrinho bêbado|daminha de honra|fotógrafo de casamento|DJ de festa|aniversariante|convidado penetra|bêbado de festa|dorminhoco|sonâmbulo|hipocondríaco|preguiçoso no sofá|workaholic|perfeccionista|desastrado|esquecido|mentiroso|exibido|tímido|medroso|corajoso|ladrão de galinha|detetive particular|agente secreto|vilão de novela|mocinha de novela|galã|vampiro elegante|zumbi faminto|pirata caolho|marinheiro bêbado|astronauta flutuando|alienígena perdido|robô quebrado|cientista maluco|inventor distraído|super-herói aposentado|princesa mimada|rei malvado|bruxa boazinha|fada atrapalhada|duende travesso|gênio preguiçoso|cavaleiro medroso|dragão vegetariano|monstro debaixo da cama|fantasma assustado|múmia desenrolando|homem das cavernas|faraó egípcio|soldado romano|viking furioso|samurai concentrado|ninja desastrado|cowboy duelando|xerife do velho oeste|milionário excêntrico|turista na praia|vendedor de mate na praia|salva-vidas sarado|banhista com frio|criança na piscina|bebê aprendendo a andar|idoso no bingo|tia no grupo da família|pai fazendo piada sem graça|mãe preocupada|irmão mais novo chato|irmã mais velha mandona|primo distante|amigo imaginário|namorado ciumento|ex arrependido|crush|paquera de balada|solteiro convicto|casal grudento|melhor amigo|inimigo mortal|rival de infância|síndico chato|porteiro curioso|motorista de ônibus apressado|cobrador dormindo|passageiro em pé|bebê no avião|piloto falando no rádio|comissária mostrando a saída|médico com letra feia|dentista com broca|paciente com medo|enfermeira com injeção|policial parando o carro|ladrão fugindo|bombeiro salvando gato|carteiro fugindo do cachorro|lixeiro correndo|jardineiro cortando a cerca|pescador contando vantagem|caçador de fantasmas|caçador de tesouros|explorador na selva|arqueólogo com pincel|astronauta na Lua|mergulhador com tubarão|alpinista no topo|equilibrista no fio|homem-aranha de festa|apresentador de programa de auditório|jurado de reality|participante eliminado|plateia aplaudindo|figurante|dublê caindo|diretor gritando ação|maquiador apressado|modelo na passarela|estilista exigente|cabeleireiro fofoqueiro|barbeiro conversador|manicure falante|personal gritando|nutricionista brava|psicólogo ouvindo|padre no casamento|cantor de churrascaria|sanfoneiro de forró|baterista empolgado|guitarrista solando|maestro regendo|bailarina na ponta|sapateador|capoeirista|lutador de sumô|boxeador no ringue|juiz de boxe contando|líder de torcida|mascote do time`},
+{id:'escola',name:'Escola e trabalho',emoji:'🏫',words:`prova surpresa|chamada|recreio|merenda|uniforme escolar|mochila pesada|estojo cheio|caderno de desenho|livro didático|dever de casa|trabalho em grupo|feira de ciências|vulcão de bicarbonato|maquete|cartaz|apresentação oral|nota vermelha|boletim|reunião de pais|diretoria|secretaria|bilhete para os pais|fila da cantina|cantina|educação física|aula de química|aula de música|aula de artes|aula de inglês|aula de matemática|tabuada|conta de dividir|equação|régua de 30 centímetros|compasso|transferidor|esquadro|mapa-múndi|globo|ditado|redação|caligrafia|leitura em voz alta|biblioteca da escola|excursão escolar|formatura da escola|festa junina da escola|gincana|olimpíada de matemática|vestibular|ENEM|cursinho|calouro|trote|veterano|TCC|defesa de tese|bolsa de estudos|intercâmbio|crachá da empresa|bater o ponto|reunião chata|e-mail urgente|planilha de Excel|relatório|apresentação de PowerPoint|café da firma|bebedouro|impressora travada|xerox|grampeador sem grampo|cadeira giratória|mesa bagunçada|post-it na tela|home office|trabalho remoto|videoconferência|happy hour da empresa|amigo secreto da firma|festa de fim de ano|aumento de salário|promoção|demissão|entrevista de emprego|currículo|carteira de trabalho|primeiro emprego|estágio|férias|décimo terceiro|segunda-feira|sexta-feira|hora extra|prazo apertado|chefe chegando|fingir que está trabalhando|cochilar na mesa|esquecer o crachá|elevador lotado|catraca|reunião que podia ser um e-mail|brainstorm|meta batida|feedback|treinamento|palestra motivacional|dinâmica de grupo|quebra-gelo|coffee break|crachá de visitante|recepção|almoxarifado|copa da empresa|micro-ondas da firma|marmita na geladeira|aniversariantes do mês|vaquinha para o presente|apagar a lousa da sala|copiar do colega|passar cola|fazer aviãozinho de papel|jogar bolinha de papel|dormir na aula|chegar atrasado na aula|levar advertência|ser expulso da sala|levantar a mão para ir ao banheiro|sinal do recreio|fila do lanche|troca de figurinhas|álbum de figurinhas|bater figurinha|lápis apontado|borracha cheirosa|caneta de quatro cores|corretivo|marca-texto|fichário|agenda escolar|carteira escolar|quadro branco|pincel atômico|apagador|projetor|sala dos professores|conselho de classe|recuperação|passar de ano|repetir de ano|férias escolares|colônia de férias`},
+{id:'viagem',name:'Viagem e férias',emoji:'✈️',words:`passaporte|visto|check-in|despachar a mala|esteira de bagagem|portão de embarque|voo atrasado|voo cancelado|cartão de embarque|janela do avião|turbulência|máscara de oxigênio|colete salva-vidas|comida de avião|fuso horário|jet lag|alfândega|free shop|câmbio|cartão-postal|souvenir|ímã de geladeira|mapa turístico|guia de viagem|mochilão|albergue|hotel cinco estrelas|café da manhã do hotel|frigobar|serviço de quarto|toalha em forma de cisne|piscina do hotel|resort all inclusive|pulseirinha do resort|cruzeiro marítimo|cabine do navio|excursão|ônibus de turismo|city tour|passeio de barco|passeio de buggy|mergulho com snorkel|nadar com golfinhos|safári|trilha na montanha|acampar na praia|road trip|parar no posto|lanchonete de estrada|banheiro de rodoviária|pedágio|placa de boas-vindas|foto na frente do monumento|segurar a Torre de Pisa|turista tirando foto de tudo|fila do museu|selfie no mirante|pôr do sol na praia|luau|fogueira na praia|banana boat|parasail|aluguel de bicicleta|carro alugado|GPS perdido|mapa de papel|bússola na trilha|protetor solar|chapéu de praia|óculos escuros|esteira de praia|toalha de praia|cooler na praia|vendedor de queijo coalho|milho na praia|açaí na praia|caipirinha na praia|picolé de frutas|guarda-sol na areia|castelo de areia|tatuagem de henna|trancinha na praia|pulseira de praia|fotografar o mar|nadar no rio|boia no rio|cachoeira gelada|tobogã do parque aquático|onda artificial|montanha de neve|esquiar pela primeira vez|guerra de neve|chocolate quente na neve|lareira|chalé na montanha|fondue no inverno|fazenda hotel|andar a cavalo na fazenda|ordenhar vaca na fazenda|pesque e pague|viagem de formatura|lua de mel|despedida de solteiro|viagem em família|viagem com amigos|viagem sozinho|carona compartilhada|ônibus leito|trem noturno|dormir na rodoviária|perder o voo|mala extraviada|mala muito pesada|sentar em cima da mala para fechar|esquecer o carregador|tomada diferente|adaptador de tomada|falar outra língua|mímica para turista|pedir direção em inglês|língua de sinais|apontar no cardápio|comer comida estranha|provar comida típica|lembrancinha para a família|voltar bronzeado|voltar das férias|mostrar fotos da viagem`},
+{id:'cenas',name:'Cenas de filme',emoji:'🎬',words:`perseguição de carro|beijo na chuva|explosão em câmera lenta|cena de luta|duelo de espadas|duelo no velho oeste|assalto a banco|fuga da prisão|cofre sendo aberto|desarmar uma bomba|cortar o fio vermelho|pular de um prédio|pendurado no penhasco|correr de um dinossauro|fugir de zumbis|ataque de tubarão|casa assombrada|boneco amaldiçoado|telefone tocando à meia-noite|porta rangendo|olhar debaixo da cama|grito de terror|mocinha correndo e caindo|vilão rindo|vilão acariciando o gato|herói chegando a tempo|salvar o mundo|nave decolando|batalha no espaço|espada de luz|pouso na Lua|contagem regressiva|viagem no tempo|abduzido por alienígena|transformação em lobisomem|vampiro saindo do caixão|mordida de vampiro|múmia saindo do sarcófago|feitiço de bruxa|beijo que quebra o feitiço|baile real|carruagem virando abóbora|perder o sapatinho|pedido de casamento no restaurante|corrida no aeroporto|declaração de amor|término no meio da chuva|reencontro emocionante|abraço em câmera lenta|despedida na estação|carta de amor|jantar romântico|serenata na janela|dança no baile de formatura|treinamento do herói|subir a escada correndo|vitória no último segundo|gol no último minuto|discurso antes da batalha|grito de guerra|exército marchando|cavalaria atacando|navio afundando|abrir os braços na proa|naufrágio|ilha deserta com bola|sobrevivência na selva|fogueira com pedras|pedido de socorro na areia|resgate de helicóptero|paraquedas não abre|pular do avião|piloto ejetando|tiroteio|espião com laser|passar pelos lasers|disfarce com bigode|tirar a máscara|revelação do assassino|detetive com lupa|interrogatório|cena do crime|fita amarela|testemunha nervosa|julgamento no tribunal|objeção|martelo do juiz|sentença|fuga pelo esgoto|túnel cavado com colher|cavalo galopando|pôr do sol do faroeste|bola de feno rolando|saloon|briga de bar|cowboy laçando|cena musical|todo mundo dançando na rua|cantar na chuva|patinar no gelo de mãos dadas|guerra de comida|festa do pijama|briga de travesseiro|noite do pijama|roubar um beijo|primeiro beijo|piscar para alguém|tropeçar no amor|esbarrar e derrubar os livros|olhar através da sala|dança lenta|fogos de artifício no céu|virada do ano|fim de festa|acordar sem lembrar nada|ressaca no dia seguinte|grito no topo da montanha|correr na praia|jogar o chapéu para o alto|formatura com chapéu voando|discurso de formatura|trocar de corpo|encolher de tamanho|crescer de repente|ficar invisível|voar pela janela|super-velocidade|parar o tempo|ler mentes|mover objetos com a mente|varinha soltando faíscas|vassoura de quadribol|caldeirão borbulhando|livro de feitiços|rato cozinheiro|carro que fala|brinquedos ganhando vida|peixe perdido no oceano|leão rei da selva|boneco de neve que fala|princesa do gelo|ogro no pântano|robô que limpa lixo|velho com casa de balões|monstro do armário|família de super-heróis`},
+{id:'ciencia',name:'Espaço e ciência',emoji:'🚀',words:`astronauta flutuando|gravidade zero|traje espacial|capacete de astronauta|estação espacial internacional|lançamento de foguete|módulo lunar|pegada na Lua|bandeira na Lua|jipe lunar|robô em Marte|telescópio espacial|chuva de meteoros|nebulosa|supernova|anã branca|anel de Saturno|cratera|gravidade|órbita|rotação da Terra|fases da Lua|big bang|laboratório de química|tubo de ensaio|béquer|bico de Bunsen|jaleco branco|óculos de proteção|luva de látex|experiência que explode|fórmula química|átomo|molécula|DNA|célula|bactéria|micróbio|vírus|fóssil|esqueleto de dinossauro|escavação|lupa de cientista|ímã|eletricidade|choque elétrico|raio laser|robótica|circuito elétrico|bateria de carro|energia solar|placa solar|turbina eólica|hidrelétrica|reciclagem|aquecimento global|camada de ozônio|efeito estufa|lixo espacial|foguete de garrafa PET|vulcão de experiência|cristais crescendo|imã atraindo clipes|arco-íris no prisma|eco|sombra|reflexo no espelho|lente de aumento|termômetro de mercúrio|barômetro|sismógrafo|para-raios|bússola apontando norte|alavanca|roldana|engrenagem|mola|pêndulo|catapulta|dominó caindo|efeito dominó|reação em cadeia|fusão|evaporação|condensação|ebulição|congelamento|derretimento de gelo|fotossíntese|metamorfose|eclosão do ovo|clonagem|cientista de jaleco|teoria da evolução|maçã caindo na cabeça|eureca|lâmpada acendendo|invenção da roda|descoberta do fogo|homem das cavernas fazendo fogo|pintura rupestre|máquina a vapor|primeiro avião|telégrafo|código Morse|rádio antigo|televisão de tubo|disquete|fita cassete|videocassete|telefone de disco|orelhão|máquina de escrever|calculadora antiga|walkman|pager|relógio de bolso|relógio de sol|ampulheta de areia|máquina fotográfica antiga|filme de rolo|projetor de slides`},
+{id:'hobbies',name:'Hobbies e artes',emoji:'🎨',words:`pintura em tela|aquarela|desenho a lápis|caricatura|retrato|autorretrato|grafite no muro|escultura em argila|cerâmica no torno|origami|kirigami|tricô|crochê|bordado|ponto-cruz|patchwork|macramê|costura à máquina|customizar camiseta|tie-dye|fazer sabonete|fazer velas|fazer bijuteria|montar maquete|montar aeromodelo|montar quebra-cabeça de mil peças|montar Lego|colecionar selos|colecionar moedas|colecionar figurinhas|colecionar carrinhos|colecionar tampinhas|jardinagem|horta em casa|cultivar bonsai|cuidar de suculentas|observar pássaros|pescar no lago|fotografia|filmar com drone|editar fotos|fazer vídeos|escrever um livro|escrever poesia|escrever um diário|ler um romance|clube do livro|aprender um idioma|tocar violão em roda|cantar em coral|fazer teatro|improviso|stand-up|mágica com cartas|malabarismo com bolinhas|cubo mágico|ioiô com truques|dança de salão|aula de samba|aula de zumba|ballet|hip hop|patinação|skate na rua|andar de bike|caminhada|corrida no parque|meditação|yoga ao ar livre|cozinhar receitas novas|fazer pão caseiro|confeitaria em casa|decorar bolo|fazer cerveja artesanal|degustação de vinho|barista em casa|churrasco no domingo|jogos de tabuleiro|RPG de mesa|pôquer|xadrez online|videogame com amigos|karaokê em casa|assistir futebol|ir ao cinema|maratonar filmes|ir a shows|festival de música|viajar de mochila|acampar|escalada|surfar no fim de semana|mergulhar|velejar|andar de caiaque|pescar em alto-mar|observar estrelas|astronomia amadora|marcenaria|restaurar móveis|consertar coisas|pintar a casa|decorar a casa|organizar a casa|adestrar o cachorro|passear com o pet|voluntariado|doar sangue|plantar árvores|cosplay|ir a convenção de quadrinhos|desenhar mangá|ler quadrinhos|ouvir podcast|fazer podcast|gravar música|ser DJ em casa|tocar bateria|aprender piano|beatbox na roda|dançar na frente do espelho|tirar fotos de comida|fazer tatuagem|furar a orelha|pintar o cabelo|fazer as unhas em casa|skincare|maquiagem artística|pintura facial|fazer slime|massinha de modelar caseira|brincar com o cachorro|treinar truques no gato|aquário em casa|criar galinhas|apicultura|colher frutas no pé`},
+{id:'paises',name:'Países e cidades',emoji:'🌍',words:`Brasil|Argentina|Uruguai|Paraguai|Chile|Bolívia|Peru|Equador|Colômbia|Venezuela|México|Estados Unidos|Canadá|Cuba|Jamaica|Portugal|Espanha|França|Itália|Alemanha|Inglaterra|Escócia|Irlanda|Holanda|Bélgica|Suíça|Áustria|Suécia|Noruega|Finlândia|Dinamarca|Islândia|Rússia|Ucrânia|Polônia|Turquia|Marrocos|África do Sul|Nigéria|Quênia|Angola|Moçambique|Cabo Verde|Israel|Arábia Saudita|Emirados Árabes|Dubai|Catar|Coreia do Sul|Tailândia|Vietnã|Indonésia|Filipinas|Nova Zelândia|Singapura|São Paulo|Belo Horizonte|Curitiba|Porto Alegre|Recife|Fortaleza|Natal|Maceió|João Pessoa|Aracaju|Belém|Goiânia|Cuiabá|Campo Grande|Vitória|Búzios|Paraty|Ubatuba|Campos do Jordão|Holambra|Aparecida|Juazeiro do Norte|Parintins|Alter do Chão|Arraial do Cabo|Ilhabela|Lisboa|Porto|Madri|Berlim|Moscou|Pequim|Xangai|Hong Kong|Seul|Bangkok|Sydney|Cidade do México|Cancún|Miami|Orlando|Chicago|Los Angeles|São Francisco|Washington|Toronto|Santiago|Lima|Cusco|Bogotá|Cartagena|Montevidéu|Punta del Este|Bariloche|Ushuaia|Cairo|Marrakech|Istambul|Atenas|Santorini|Florença|Milão|Nápoles|Mônaco|Genebra|Zurique|Viena|Praga|Budapeste|Dublin|Edimburgo|Estocolmo|Oslo|Copenhague|Bruxelas|Lapônia|Bali|Maldivas|Ilhas Galápagos|deserto do Atacama|Patagônia|Grand Canyon|Niágara|Monte Roraima|Rio São Francisco|Rio Amazonas|Rio Nilo|Oceano Atlântico|Oceano Pacífico|Mar Morto|Mar Vermelho|Caribe mexicano`},
+{id:'cozinha',name:'Na cozinha',emoji:'👩‍🍳',words:`quebrar um ovo|bater claras em neve|sovar a massa|abrir a massa com rolo|fazer pizza girando a massa|cortar cebola chorando|descascar batata|ralar queijo|espremer limão|picar alho|temperar a carne|marinar o frango|virar a panqueca no ar|fritar um ovo|fazer omelete|cozinhar arroz|escorrer o macarrão|provar o molho|queimar a língua|soprar a comida quente|mexer o brigadeiro|enrolar brigadeiro|untar a forma|desenformar o bolo|bolo solando|confeitar o bolo|escrever no bolo|cortar o bolo|lamber a colher|limpar a cozinha|lavar a panela queimada|secar a louça|guardar a louça|pôr a mesa|tirar a mesa|servir o prato|montar um sanduíche|passar manteiga no pão|fazer um lanche|abrir a geladeira e fechar|procurar comida na geladeira|comer escondido de madrugada|esquentar a comida|esperar o micro-ondas|explodir algo no micro-ondas|fazer suco no liquidificador|esquecer a tampa do liquidificador|coar café|passar café|ferver água|fazer chá de saquinho|fazer pipoca de panela|pipoca estourando|fazer brigadeiro de panela|fazer cuscuz|fazer tapioca|fazer pão de queijo|enrolar coxinha|empanar|fritar pastel|fazer churrasco no espeto|virar a carne na grelha|cortar picanha|fazer farofa|fazer vinagrete|montar salada|lavar as verduras|descascar abacaxi|cortar melancia|abrir um coco|chupar manga|comer milho na espiga|comer frango com a mão|comer de colher|comer de garfo e faca|comer com pauzinhos|tomar sopa fazendo barulho|beber de canudinho|derrubar o copo|limpar a boca com guardanapo|arrotar|pedir mais comida|repetir o prato|comer até passar mal|fazer dieta|contar calorias|pesar a comida|ler a receita|seguir a receita|errar a receita|chamar todo mundo para comer|almoço de domingo|lavar o arroz|catar feijão|deixar o feijão de molho|panela de pressão apitando|abrir a panela de pressão|abrir uma lata|abrir um vinho|cortar o pão|tostar o pão|fazer torrada queimada|fazer vitamina|congelar a comida|descongelar a carne|fazer gelo|fazer picolé caseiro|fazer gelatina|fazer pudim|caramelizar o açúcar|flambar|fazer fondue|derreter chocolate|fazer ovo de Páscoa|decorar biscoitos|fazer cookies|fazer cupcake|fazer pão|esperar a massa crescer|tirar do forno|queimar a mão no forno|luva térmica|avental sujo|chef gritando na cozinha|cozinheiro jogando a frigideira`},
+{id:'campo',name:'Fazenda e campo',emoji:'🚜',words:`ordenhar a vaca|dar milho para as galinhas|recolher os ovos|tratar os porcos|tosar a ovelha|laçar o boi|montar no cavalo|ferrar o cavalo|escovar o cavalo|dirigir o trator|arar a terra|plantar milho|colher café|colher laranja|colher morango|apanhar manga no pé|subir no pé de jabuticaba|balançar no balanço de pneu|pular no rio|pescar no açude|andar de carroça|espantalho|moinho de vento|poço de água|puxar água do poço|cerca de arame|porteira|galinheiro cheio|curral cheio|estábulo|celeiro com feno|fardo de feno|silo|chiqueiro com lama|leite fresco|queijo da fazenda|fazer requeijão|fazer manteiga|fogão a lenha|cortar lenha|rachar lenha|carregar lenha|acender o fogão a lenha|café coado no pano|pão caseiro|doce de abóbora|goiabada|cocada caseira|rede na varanda|cadeira de balanço|viola caipira|moda de viola|cantoria na roça|festa na roça|quermesse|leilão de gado|rodeio de cavalo|cavalgada|comitiva de boiadeiros|berrante|chapéu de palha de caipira|botina de couro|espora|sela de cavalo|ferradura|chicote|cachorro da fazenda|gato caçando rato|galo cantando de manhã|pintinhos seguindo a galinha|pato na lagoa|vaca mugindo|porco rolando na lama|ovelha balindo|bode teimoso|cavalo relinchando|burro empacado|abelhas na colmeia|tirar mel|horta orgânica|regador de lata|enxada na terra|semear a horta|espantar passarinho|colheita|plantação de cana|engenho de cana|moer cana|fazer rapadura|alambique|caldo de cana na hora|plantação de soja|plantação de girassol|pôr do sol na fazenda|céu estrelado do campo|lampião|fogueira no sítio|contar causo|assombração do sítio|estrada de terra|poeira na estrada|atolar o carro na lama|ponte de madeira|riacho cristalino|nadar no açude|banho de cachoeira|pé de manga|pé de goiaba|jaca caindo|colher milho verde|debulhar milho|fazer pamonha|ralar milho|amarrar a pamonha|cuscuz no fogão a lenha`},
+{id:'praia',name:'Mar e praia',emoji:'🏖️',words:`passar bronzeador|deitar na canga|virar para bronzear o outro lado|marquinha de biquíni|pisar na areia quente|correr para a água|pular onda|furar onda|levar um caldo|engolir água do mar|água no ouvido|boiar no mar|nadar até a boia|bandeira vermelha|salva-vidas apitando|resgate no mar|água-viva queimando|pisar em ouriço|siri beliscando o pé|catar conchinhas|cavar buraco na areia|enterrar o pé na areia|escrever o nome na areia|onda apagando o nome|jogar frescobol|jogar futevôlei|vôlei na areia|jogar altinha|empinar pipa na praia|passear de lancha|andar de jet ski|banana boat virando|stand up paddle caindo|prancha de bodyboard|aula de surfe|ficar em pé na prancha|tubo perfeito|vaca no surfe|tubarão à vista|golfinhos pulando|baleia soltando água|mergulho no recife|peixinhos coloridos|máscara embaçada|snorkel com água|quiosque na praia|água de coco no canudo|camarão no espeto|peixe frito na praia|caldinho de feijão|vendedor de óculos|vendedor de canga|vendedor de amendoim|vendedor de sacolé|guarda-sol voando|cadeira de praia quebrando|areia no sanduíche|areia em todo lugar|chuveirinho da praia|tirar areia do pé|lavar o pé na torneira|queimadura nas costas|passar pós-sol|descascar depois do sol|pôr do sol aplaudido|luau com violão|fogueira na areia|céu estrelado na praia|lua refletindo no mar|maré cheia|maré baixa|piscina natural|banco de areia|ilha particular|farol na ponta|barco de pesca|rede de pesca|jangada no mar|pescador puxando a rede|gaivota roubando comida|caranguejo andando de lado|tartaruga desovando|filhotes de tartaruga indo para o mar|castelo de areia desmoronando|balde e pazinha|forminha de areia|criança comendo areia|boia de braço|boia de patinho|bote inflável furado|colchão inflável|encher a boia no fôlego|pegar jacaré na onda|mergulhar de cabeça|plantar bananeira na areia|estrelinha na areia|corrida na beira-mar|caminhada na orla|ciclovia da orla|calçadão de Copacabana|tomar um sorvete na orla|foto pulando na praia|foto segurando o sol`},
+{id:'dificeis',name:'Modo difícil',emoji:'🔥',words:`liberdade|democracia|saudade de casa|tempo|eternidade|infinito|silêncio|segredo|mentira|verdade|justiça|sorte|azar|destino|coincidência|déjà vu|nostalgia|ironia|sarcasmo|paciência|teimosia|fofura|elegância|preguiça de segunda-feira|ressaca moral|vergonha alheia|crise existencial|procrastinação|perfeccionismo|insônia|sonho lúcido|pesadelo recorrente|memória|esquecimento|imaginação|criatividade|inspiração|bloqueio criativo|intuição|sexto sentido|telepatia|gravidade zero no elevador|efeito borboleta|lei de Murphy|torrada caindo com a manteiga para baixo|fila que não anda|ônibus que não vem|wi-fi que não conecta|celular com 1% de bateria|senha errada três vezes|esquecer o que ia falar|entrar no cômodo e esquecer por quê|chamar a professora de mãe|acenar para quem não acenou para você|empurrar a porta de puxar|rir no momento errado|espirro que não sai|coceira nas costas que não alcança|pé dormente|cair no sono no cinema|acordar antes do despertador|dormir cinco minutinhos|domingo à noite|calor de quarenta graus|frio de rachar|chuva de verão|engarrafamento na sexta|promoção relâmpago|Black Friday|liquidação|carrinho de compras cheio|boleto vencido|fim do mês|salário caindo na conta|cartão de crédito estourado|economizar|investir na bolsa|ficar rico|ganhar na rifa|herança|mudança de vida|crise de meia-idade|primeiro dia de aula|último dia de aula|primeiro dia no trabalho|aposentadoria|casa nova|carro novo|primeiro amor|amor à primeira vista|coração partido|amizade verdadeira|traição|perdão|reconciliação|ciúme do ex|stalkear o ex|curtir foto antiga sem querer|mandar mensagem para o grupo errado|áudio de dez minutos|ler e não responder|visualizar e ignorar|ficar online e não responder|digitando...|ghosting|spoiler|maratonar e se arrepender|final de série decepcionante|plot twist|clímax|câmera lenta|flashback|cena pós-créditos|trilha sonora|efeitos especiais|tapete vermelho|Oscar|aplausos de pé|vaias|silêncio constrangedor|grilo cantando no silêncio|piada sem graça|tiozão do pavê|risada forçada|risada contagiante|ataque de soluço|dor de cotovelo forte|frio na espinha|nó na garganta|borboletas no estômago|pulo do gato|ovo de Colombo|calcanhar de Aquiles|presente de grego|cavalo de Troia|caixa de Pandora|agulha no palheiro|elefante na sala|bode expiatório|lobo solitário|ovelha negra|peixe fora d'água|gato de botas|sapo de fora|zebra no jogo|furo de reportagem|mão na massa|cabeça fria|sangue frio|alma gêmea|anjo da guarda|consciência pesada|voz da razão|luz no fim do túnel|ponto final|vírgula|ponto de interrogação|ponto de exclamação|reticências|aspas|parênteses|hashtag no ar`},
+{id:'criancas',name:'Infância',emoji:'🧸',words:`trocar dente de leite|deixar o dente para a fada|primeiro passo|primeira palavra|engatinhar pela casa|chupar o dedo|dormir agarrado no ursinho|ter medo do escuro|abajur de estrelinhas|história para dormir|canção de ninar|banho de banheira com patinho|espuma na cabeça|lavar atrás da orelha|comer papinha|fazer aviãozinho com a colher|cuspir a comida|jogar comida no chão|cadeirão|babador|andador|brincar de casinha|brincar de boneca|brincar de carrinho|brincar de médico|brincar de professora|brincar de super-herói|brincar de pirata|brincar de princesa|brincar de cabaninha|cabana de lençol|forte de almofadas|o chão é lava|pular na cama|guerra de cócegas|cavalinho nas costas|aviãozinho no colo|rodar no colo|esconder atrás da cortina|achou! esconde-esconde de bebê|brincar na lama|pular na poça de lama|fazer bolo de lama|subir em árvore|balanço alto|escorregar de barriga|gira-gira|carrossel do parquinho|tanque de areia|baldinho de praia|desenho animado de manhã|sessão da tarde|pedir mais cinco minutos|birra no mercado|deitar no chão do shopping|querer o brinquedo da vitrine|cofrinho de porquinho|mesada|primeiro dia na escola|chorar na porta da escola|lancheira da escola|desenho na geladeira|colar estrelinha|ganhar medalha de participação|festa de aniversário infantil|bolo de personagem|cantar parabéns|apagar a vela e fazer pedido|abrir presentes correndo|saco de lembrancinhas|pula-pula da festa|piscina de bolinhas cheia|palhaço da festa|pintura no rosto|escultura de balão|algodão-doce na festa|brigadeiro escondido|cachorro-quente da festa|pirulito gigante|chiclete no cabelo|joelho ralado|beijo para sarar|band-aid colorido|termômetro debaixo do braço|xarope ruim|vacina chorando|pirulito depois da vacina|soprar o machucado|fazer careta para a foto|mostrar a língua|imitar os pais|vestir a roupa da mãe|usar o sapato do pai|maquiagem escondida|cortar o próprio cabelo|desenhar na parede|esconder o brócolis|dar comida para o cachorro escondido|bigode de leite|pedir colo|fingir que está dormindo no carro|ser carregado para a cama|acordar os pais de madrugada|dormir na cama dos pais|monstro no armário|amigo imaginário de criança|chá de bonecas|massinha colorida|giz no chão|amarelinha de giz|pular corda cantando|ciranda cirandinha|roda de música|batata quente de criança|morto-vivo da escola|corre cutia|lenço atrás|pular sela|elefante colorido|seu mestre mandou|vivo ou morto|bola queimada|bobinho|pique-bandeira|pique-esconde|pique-pega|bambolê na cintura|ioiô subindo e descendo|pião rodando no chão|carrinho de controle remoto|trenzinho elétrico|boneco de ação|casinha de bonecas|tapete de atividades|móbile do berço|chocalho do bebê|bater panela com colher`},
+];
+
+/* monta listas sem palavras repetidas */
+(function(){const seen=new Set();THEMES.forEach(t=>{t.list=[];t.words.split('|').forEach(w=>{w=w.trim();if(!w)return;const k=w.toLowerCase();if(!seen.has(k)){seen.add(k);t.list.push(w)}});delete t.words;});})();
+const THEME_BY_ID=Object.fromEntries(THEMES.map(t=>[t.id,t]));
+/* =================== DIFICULDADE (1 fácil · 2 médio · 3 difícil) =================== */
+const STOP=new Set('de do da dos das o a os as e com no na nos nas em um uma uns umas para pra ao aos à às pelo pela por se que'.split(' '));
+const CONCRETE='concrete',ACTION='action';
+const DIFF_RULES={acoes:[1,ACTION],diaadia:[1,ACTION],animais:[1,CONCRETE],profissoes:[1,CONCRETE],esportes:[1,CONCRETE],objetos:[1,CONCRETE],comidas:[1,CONCRETE],lugares:[2,CONCRETE],natureza:[1,CONCRETE],sentimentos:[2,CONCRETE],fantasia:[1,CONCRETE],musica:[1,CONCRETE],transportes:[1,CONCRETE],roupas:[1,CONCRETE],tecnologia:[2,CONCRETE],corpo:[1,CONCRETE],ditados:[3,CONCRETE],personagens:[2,CONCRETE],escola:[2,CONCRETE],viagem:[2,CONCRETE],cenas:[2,CONCRETE],ciencia:[2,CONCRETE],hobbies:[2,CONCRETE],paises:[3,CONCRETE],cozinha:[1,ACTION],campo:[1,ACTION],praia:[1,ACTION],dificeis:[3,CONCRETE],criancas:[1,ACTION]};
+const mk=s=>new Set(s.split('|').map(x=>x.trim().toLowerCase()).filter(Boolean));
+/* coisas fáceis de imitar mesmo sendo frase */
+const FORCE_EASY=mk(`escovar os dentes|tomar banho|passar roupa|lavar a louça|tirar uma selfie|jogar videogame|atender o telefone|soltar pipa|pular corda|bater palmas|mandar beijo|dar tchau|fazer joinha|bater na porta|tocar a campainha|subir escada|descer escada|abrir o guarda-chuva|levantar peso|fazer flexão|fazer abdominal|fazer polichinelo|plantar bananeira|tomar sorvete|fazer careta|chupar limão|comer pimenta|soprar velas de aniversário|abrir um presente|lavar as mãos|pentear|cair da cadeira|acordar atrasado|desligar o despertador|tomar chuva|ver um rato|matar uma barata|fugir de uma abelha|cortar o cabelo|pintar as unhas|fazer a barba|secar o cabelo|cantar no chuveiro|amarrar o cadarço|lavar o carro|regar as plantas|cortar a grama|andar a cavalo|dançar na chuva|levar o cachorro para passear|dar comida para o gato|cochilar no sofá|chorar de rir|levar um susto|ficar bravo|cruzar os braços|roer as unhas|bater o pé|revirar os olhos|dar de ombros|fazer biquinho|coração com as mãos|fazer silêncio|cruzar os dedos|contar nos dedos|fazer sinal de paz|bater na mão|chamar com o dedo|estar com frio|estar com calor|dor de cabeça|dor de barriga|dor de dente|frio na barriga|pular de alegria|estalar os dedos|apertar a mão|bater continência|pedir silêncio|assoar o nariz|quebrar um ovo|fritar um ovo|cortar cebola chorando|lamber a colher|soprar a comida quente|beber de canudinho|derrubar o copo|abrir a geladeira e fechar|chupar o dedo|primeiro passo|pular na cama|guerra de cócegas|mostrar a língua|pedir colo|bater panela com colher|pular onda|catar conchinhas|passar bronzeador|pisar na areia quente|ordenhar a vaca|montar no cavalo|dirigir o trator|cortar lenha|vaca mugindo|galo cantando de manhã|tirar foto|homem das cavernas|bebê chorão|vovó fofa|super-herói|bruxa na vassoura|robô dançando|zumbi andando|alegria|tristeza|raiva|medo|nojo|surpresa|vergonha|sono|fome|sede|cansaço|susto|choro|gargalhada|espirro|bocejo|soluço|coceira|cócegas|tontura|piscadinha|beicinho|cara feia|felicidade|preguiça|amor|calma|nervosismo|tédio|arrepio|praia|escola|hospital|cinema|piscina|cozinha|banheiro|quarto|elevador|igreja|academia|restaurante|supermercado|circo|selfie|emoji|curtir|drone|astronauta flutuando|lançamento de foguete`);
+/* palavras soltas mas difíceis de diferenciar na mímica (sobe um nível) */
+const BUMP=mk(`ornitorrinco|axolote|krill|chacal|gnu|impala|antílope|texugo|furão|arminho|vison|marmota|lêmure|mandril|babuíno|doninha|cachalote|enguia|mexilhão|vieira|anêmona|percevejo|traça|sanguessuga|seriema|tuiuiú|carcará|curió|pintassilgo|cardeal|gralha|melro|faisão|condor|codorna|salamandra|perereca|pirarucu|bacalhau|sardinha|atum|salmão|quati|anta|cupim|carrapato|lacraia|centopeia|siri|ostra|lula|ema|rena|alce|bisão|búfalo|lhama|alpaca|dromedário|javali|hiena|coiote|puma|lince|chinchila|toupeira|suricato|guepardo|leopardo|pantera|jabuti|iguana|tarântula|mariposa|vespa|marimbondo|cupim|gafanhoto|grilo|garça|cegonha|abutre|urubu|gavião|falcão|pardal|andorinha|sabiá|bem-te-vi|joão-de-barro|quero-quero|calopsita|periquito|canário|gambá|ouriço|lontra|morsa|leão-marinho|peixe-boi|sommelier|ventríloquo|leiloeiro|tabelião|escrivão|ourives|vidraceiro|relojoeiro|joalheiro|contador|economista|secretária|bibliotecário|historiador|geólogo|oceanógrafo|meteorologista|diplomata|deputado|corretor de imóveis|tradutor|editor|astrônomo|químico|biólogo|nutricionista|fonoaudiólogo|farmacêutico|psicólogo|saca-rolhas|ralador|peneira|dedal|ancinho|ampulheta|estetoscópio|cata-vento|bússola|trena|alicate|abridor de latas|escorredor de macarrão|desentupidor|cotonete|pinça|esponja|detergente|extensão|tomada|pilha|carregador|abajur|lustre|persiana|cômoda|estante|prateleira|colchão|lençol|almofada|cabide|prendedor de roupa|clipe|apontador|grampeador|envelope|selo|jiló|chuchu|quiabo|rabanete|carambola|graviola|cupuaçu|pitanga|acerola|tâmara|figo|mirtilo|framboesa|rúcula|coentro|manjericão|salsinha|cebolinha|berinjela|beterraba|vagem|ervilha|couve|repolho|espinafre|abobrinha|pepino|pimentão|gengibre|canela|vinagre|azeite|requeijão|margarina|mortadela|salame|presunto|tangerina|ameixa|pêssego|pera|kiwi|cereja|romã|caju|goiaba|maracujá|mamão|melão|tapioca|cuscuz|curau|canjica|quindim|cajuzinho|beijinho|cocada|vatapá|acarajé|bobó de camarão|baião de dois|galinhada|escondidinho|strogonoff|risoto|paella|fondue|burrito|yakisoba|lámen|temaki|esfiha|quibe|empada|umidade|orvalho|geada|granizo|garoa|neblina|maremoto|ciclone|constelação|galáxia|eclipse|cometa|meteoro|asteroide|nebulosa|savana|cerrado|caatinga|pampa|mangue|pântano|duna|planalto|planície|península|arquipélago|atol|golfo|baía|cânion|geiser|musgo|samambaia|ipê|araucária|baobá|sequoia|carvalho|eucalipto|jacarandá|hortênsia|lavanda|violeta|lírio|orquídea|margarida|tulipa|inveja|ciúme|culpa|arrependimento|desconfiança|frustração|decepção|esperança|gratidão|orgulho|alívio|ansiedade|euforia|nostalgia|constrangimento|saudade|ódio|paixão|curiosidade|timidez|coragem|solidão|desespero|paz|confusão|bossa nova|MPB|maracatu|frevo|axé|pagode|sertanejo|Cuca|Curupira|Boitatá|Iara|gnomo|elfo|duende|ogro|centauro|minotauro|mosqueteiro|gambiarra|puxadinho|jeitinho brasileiro|simpatia|olho gordo|superstição|literatura de cordel|repente|viola|violoncelo|contrabaixo elétrico|clarinete|trombone|tuba|bandolim|banjo|ukulele|xilofone|castanholas|gongo|sintetizador|vitrola|toca-discos|cuíca|tamborim|agogô|zabumba|reco-reco|surdo|atabaque|metrônomo|partitura|riquixá|dirigível|planador|hovercraft|gôndola|charrete|carroça|trenó|motoneve|VLT|bonde|bondinho|limusine|conversível|kombi|fusca|jipe|iate|balsa|jangada|empilhadeira|rolo compressor|escavadeira|guindaste|colete|suéter|blazer|sobretudo|parca|polaina|munhequeira|suspensório|broche|monóculo|poncho|sombrero|turbante|boina|viseira|tamanco|galocha|mocassim|alpargata|botina|coturno|toga|beca de formatura|jaleco|farda|bata|kaftan|xale|echarpe|lenço|bandana|cotovelo|calcanhar|pulmão|cérebro|sobrancelha|cílios|queixo|bochecha|umbigo|covinha|sardas|caspa|torcicolo|cãibra|câimbra na perna|rouquidão|resfriado|xarope|comprimido|badminton|rúgbi|curling|esgrima|polo aquático|nado sincronizado|lançamento de dardo|lançamento de disco|arremesso de peso|salto com vara|triatlo|decatlo|squash|lacrosse|críquete|softbol|hóquei de grama|bocha|frisbee|pentatlo|rapel|parapente|asa-delta|kitesurfe|windsurfe|bodyboard|canoagem|rafting|hipismo|equitação|taekwondo|jiu-jítsu|luta greco-romana|BMX|slackline|parkour|pilates|spinning|zumba|crossfit|truco|sudoku|palavras cruzadas|adedanha|stop|cinco marias|bafo|taco|bets|passa anel|bagel|quiche|pretzel|muffin|croissant|baguete|macarons|tiramisù|crème brûlée|profiteroles|bruschetta|carpaccio|ceviche|guacamole|nachos|hot pot|dim sum|rolinho primavera|guioza|tempurá|falafel|homus|kebab|kombucha|smoothie|cheesecake|petit gâteau|carolina|bem-casado|olho de sogra|bauru|beirute|rosca|chope|saquê|tequila|whisky|Netuno|Urano|Mercúrio|Vênus|Plutão|Júpiter|Terra|esteticista|cordelista|repentista|marchand|ferrador|seringueiro|garimpeiro|tecelão|oleiro|apicultor|chapeleiro|curador de museu|restaurador de obras|sacoleira|engraxate|flanelinha|camelô|feirante|frentista|zelador|porteiro|recepcionista|telefonista|caixa de banco|banqueiro|perito criminal|promotor|oficial de justiça|carcereiro|delegado|pedagogo|oftalmologista|dermatologista|anestesista|pediatra|parteira|cuidador de idosos|astrólogo|vidente|cartomante|half-pipe|pau-brasil|vitória-régia|seringueira|cerejeira|salgueiro-chorão|pinha|bolota|dente-de-leão|hera|trepadeira|erva daninha|esmeralda|rubi|pérola|cristal|nascente|córrego|riacho|colina|vale|outono|primavera|verão|inverno|marchinha de carnaval|abadá|cafezinho|fofoca|beatbox|ópera|balé|orquestra|coral|reggae|tango|salsa|bolero|lambada|flamenco`);
+function difficultyOf(w,themeId){
+  const k=w.toLowerCase();
+  const r=DIFF_RULES[themeId]||[2,CONCRETE];
+  if(themeId==='dificeis'||themeId==='ditados')return 3;
+  if(FORCE_EASY.has(k))return 1;
+  const cw=k.split(/\s+/).filter(x=>!STOP.has(x)).length;
+  let lvl=r[0];
+  if(r[1]===ACTION)lvl+=cw<=1?0:cw<=3?1:2;
+  else lvl+=cw<=2?0:cw===3?1:2;
+  if(BUMP.has(k))lvl+=1;
+  return Math.max(1,Math.min(3,lvl));
+}
+const DIFF=new Map();THEMES.forEach(t=>t.list.forEach(w=>DIFF.set(w,difficultyOf(w,t.id))));
+const LEVELS={1:{name:'Fácil',emoji:'🟢',color:'#22c55e'},2:{name:'Médio',emoji:'🟡',color:'#f5b400'},3:{name:'Difícil',emoji:'🔴',color:'#ff3b6b'}};
+function themeCount(t){return t.list.filter(w=>S.levels.includes(DIFF.get(w))).length}
+
+
+/* =================== UTIL =================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('mimica_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mimica_'+k,JSON.stringify(v))}catch(e){}}};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('private',id==='word');window.scrollTo(0,0)}
+/* emojis flutuando no fundo */
+(function(){const em=['🎭','🤸','💃','🕺','🙈','🤫','🎉','⭐','🎈','😂','👀','🤔','🎬','🦄','🐒','🎤'];const f=document.getElementById('floaties');
+for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=em[i%em.length];s.style.left=(Math.random()*95)+'%';s.style.fontSize=(24+Math.random()*30)+'px';s.style.animationDuration=(14+Math.random()*16)+'s';s.style.animationDelay=(-Math.random()*25)+'s';f.appendChild(s)}})();
+/* confete */
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],confRAF=null;
+function confetti(n=140){cv.width=innerWidth;cv.height=innerHeight;const cols=['#ffd60a','#22c55e','#ff3b6b','#4dabff','#fff','#b77bff','#ff8a00'];
+for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.55,vx:(Math.random()-.5)*16,vy:-8-Math.random()*14,r:5+Math.random()*7,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.4,life:0});
+if(!confRAF)loopConf()}
+function loopConf(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);cx.restore()});
+parts=parts.filter(p=>p.y<cv.height+40&&p.life<260);confRAF=parts.length?requestAnimationFrame(loopConf):(cx.clearRect(0,0,cv.width,cv.height),null)}
+function shakeScreen(){const s=document.querySelector('.screen.on');if(!s)return;s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+const TEAM_COLORS=['#ff4d6d','#4dabff','#22c55e','#ffcc33','#b77bff','#ff8a3d'];
+let audioCtx=null;
+function beep(freq=880,dur=.15,times=1){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<times;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='square';g.gain.value=.15;o.connect(g);g.connect(audioCtx.destination);const t=audioCtx.currentTime+i*(dur+.08);o.start(t);o.stop(t+dur)}}catch(e){}}
+function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G)keepAwake()});
+
+/* =================== CONFIGURAÇÃO =================== */
+const DEF={mode:'ind',players:[],teamCount:2,teamNames:['Equipe Vermelha','Equipe Azul','Equipe Verde','Equipe Amarela','Equipe Roxa','Equipe Laranja'],themes:THEMES.map(t=>t.id),time:60,wordMode:'one',skips:1,rounds:3,showTheme:true,levels:[1,2],weighted:false};
+let S=Object.assign({},DEF,store.get('setup',{}));
+S.themes=S.themes.filter(id=>THEME_BY_ID[id]);
+if(!Array.isArray(S.levels))S.levels=[1,2];S.levels=S.levels.filter(l=>LEVELS[l]);
+function save(){store.set('setup',S)}
+
+function setSeg(el,val,cb){el.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v==String(val));b.onclick=()=>{cb(b.dataset.v);renderSetup()}})}
+
+function leastTeam(){const c=Array(S.teamCount).fill(0);S.players.forEach(p=>{if(p.team<S.teamCount)c[p.team]++});return c.indexOf(Math.min(...c))}
+
+function addPlayer(){const inp=$('pName');const n=inp.value.trim();if(!n)return;
+  if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){$('setupErr').textContent='Já existe um jogador com esse nome.';return}
+  S.players.push({name:n,team:leastTeam()});inp.value='';$('setupErr').textContent='';renderSetup();inp.focus()}
+$('addP').onclick=addPlayer;
+$('pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPlayer()}});
+
+function renderSetup(){
+  setSeg($('modeSeg'),S.mode,v=>S.mode=v);
+  setSeg($('timeSeg'),S.time,v=>S.time=+v);
+  setSeg($('wmSeg'),S.wordMode,v=>S.wordMode=v);
+  setSeg($('skipSeg'),S.skips,v=>S.skips=+v);
+  $('wmSeg').querySelector('[data-v=many]').disabled=S.time===0;
+  if(S.time===0&&S.wordMode==='many')S.wordMode='one',setSeg($('wmSeg'),'one',v=>S.wordMode=v);
+  $('showTheme').checked=S.showTheme;
+  $('rCount').textContent=S.rounds||'∞';$('rInf').classList.toggle('on',!S.rounds);
+  $('rHint').textContent=S.rounds?'Cada '+(S.mode==='team'?'equipe':'jogador')+' joga '+S.rounds+'x':'Sem limite: joguem até apertar Encerrar';
+  // jogadores
+  S.players.forEach(p=>{if(p.team>=S.teamCount)p.team=0});
+  if(S.mode==='ind'){
+    $('indList').style.display='flex';$('teamArea').style.display='none';
+    $('indList').innerHTML=S.players.length?S.players.map((p,i)=>`<span class="chip">${esc(p.name)}<button class="x" data-rm="${i}">✕</button></span>`).join(''):'<span class="hint">Adicione pelo menos 2 jogadores.</span>';
+  }else{
+    $('indList').style.display='none';$('teamArea').style.display='block';
+    $('tCount').textContent=S.teamCount;
+    let h='';for(let t=0;t<S.teamCount;t++){
+      const ps=S.players.map((p,i)=>({p,i})).filter(o=>o.p.team===t);
+      h+=`<div class="team" style="border-color:${TEAM_COLORS[t]}"><input type="text" data-tn="${t}" value="${esc(S.teamNames[t]||('Equipe '+(t+1)))}" maxlength="22" style="color:${TEAM_COLORS[t]}"><div class="chips">${ps.map(o=>`<span class="chip" data-mv="${o.i}" style="background:${TEAM_COLORS[t]}">${esc(o.p.name)}<button class="x" data-rm="${o.i}">✕</button></span>`).join('')||'<span class="hint">Sem jogadores</span>'}</div></div>`}
+    $('teamsBox').innerHTML=h;
+  }
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.players.splice(+b.dataset.rm,1);renderSetup()});
+  document.querySelectorAll('[data-mv]').forEach(c=>c.onclick=()=>{const p=S.players[+c.dataset.mv];p.team=(p.team+1)%S.teamCount;renderSetup()});
+  document.querySelectorAll('[data-tn]').forEach(inp=>inp.oninput=()=>{S.teamNames[+inp.dataset.tn]=inp.value;save()});
+  // temas
+  $('themesBox').innerHTML=THEMES.map(t=>`<button class="theme ${S.themes.includes(t.id)?'on':''}" data-th="${t.id}"><span class="e">${t.emoji}</span><span>${t.name}<small>${themeCount(t)} palavras</small></span></button>`).join('');
+  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const id=b.dataset.th;S.themes=S.themes.includes(id)?S.themes.filter(x=>x!==id):[...S.themes,id];renderSetup()});
+  $('selWords').textContent=S.themes.reduce((s,id)=>s+themeCount(THEME_BY_ID[id]),0).toLocaleString('pt-BR');
+  $('levelsBox').innerHTML=[1,2,3].map(l=>{const n=S.themes.reduce((s,id)=>s+THEME_BY_ID[id].list.filter(w=>DIFF.get(w)===l).length,0);return `<button class="lvl ${S.levels.includes(l)?'on':''}" data-lv="${l}"><span class="e">${LEVELS[l].emoji}</span>${LEVELS[l].name}<small>${n.toLocaleString('pt-BR')} palavras</small></button>`}).join('');
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const l=+b.dataset.lv;S.levels=S.levels.includes(l)?S.levels.filter(x=>x!==l):[...S.levels,l].sort();renderSetup()});
+  $('weighted').checked=S.weighted;
+  save();
+}
+$('totalWords').textContent=THEMES.reduce((s,t)=>s+t.list.length,0).toLocaleString('pt-BR');
+$('totalThemes').textContent=THEMES.length;
+$('tMinus').onclick=()=>{if(S.teamCount>2){S.teamCount--;S.players.forEach(p=>{if(p.team>=S.teamCount)p.team=leastTeam()});renderSetup()}};
+$('tPlus').onclick=()=>{if(S.teamCount<6){S.teamCount++;renderSetup()}};
+$('shuffleTeams').onclick=()=>{const idx=shuffle(S.players.map((_,i)=>i));idx.forEach((pi,k)=>S.players[pi].team=k%S.teamCount);renderSetup()};
+$('rMinus').onclick=()=>{if(S.rounds>1)S.rounds--;else if(S.rounds===1)S.rounds=0;renderSetup()};
+$('rPlus').onclick=()=>{if(!S.rounds)S.rounds=1;else if(S.rounds<30)S.rounds++;renderSetup()};
+$('rInf').onclick=()=>{S.rounds=S.rounds?0:3;renderSetup()};
+$('allT').onclick=()=>{S.themes=THEMES.map(t=>t.id);renderSetup()};
+$('noneT').onclick=()=>{S.themes=[];renderSetup()};
+$('showTheme').onchange=e=>{S.showTheme=e.target.checked;save()};
+$('weighted').onchange=e=>{S.weighted=e.target.checked;save()};
+
+/* =================== JOGO =================== */
+let G=null,T=null,timerId=null;
+function pointsFor(w){return S.weighted?DIFF.get(w):1}
+
+function buildDeck(){
+  let used=new Set(store.get('used',[]));
+  let all=[];S.themes.forEach(id=>THEME_BY_ID[id].list.forEach(w=>{if(S.levels.includes(DIFF.get(w)))all.push({w,t:id})}));
+  let fresh=all.filter(o=>!used.has(o.w));
+  if(fresh.length<40){ // quase tudo já saiu: recomeça o histórico
+    const keep=new Set(all.map(o=>o.w));store.set('used',[...used].filter(w=>!keep.has(w)));fresh=all}
+  return shuffle(fresh);
+}
+function drawWord(){
+  if(!G.deck.length)G.deck=buildDeck();
+  const o=G.deck.pop();
+  const used=store.get('used',[]);used.push(o.w);if(used.length>5000)used.splice(0,used.length-5000);store.set('used',used);
+  return o;
+}
+
+$('startBtn').onclick=()=>{
+  const err=$('setupErr');
+  if(!S.themes.length)return err.textContent='Escolha pelo menos um tema.';
+  if(!S.levels.length)return err.textContent='Escolha pelo menos uma dificuldade.';
+  if(!S.themes.some(id=>themeCount(THEME_BY_ID[id])>0))return err.textContent='Não há palavras nesses temas com essa dificuldade.';
+  if(S.mode==='ind'){if(S.players.length<2)return err.textContent='Adicione pelo menos 2 jogadores.'}
+  else{for(let t=0;t<S.teamCount;t++){if(!S.players.some(p=>p.team===t))return err.textContent=`A equipe "${S.teamNames[t]||('Equipe '+(t+1))}" está sem jogadores.`}}
+  err.textContent='';beep(660,.05);keepAwake();
+  G={mode:S.mode,turn:0,deck:buildDeck(),
+     players:S.players.map(p=>({name:p.name,score:0})),
+     teams:S.mode==='team'?Array.from({length:S.teamCount},(_,t)=>({name:(S.teamNames[t]||'Equipe '+(t+1)).trim()||('Equipe '+(t+1)),color:TEAM_COLORS[t],players:shuffle(S.players.filter(p=>p.team===t).map(p=>p.name)),ptr:0,score:0})):[]};
+  if(G.mode==='ind')shuffle(G.players);
+  nextTurn();
+};
+
+function units(){return G.mode==='team'?G.teams.length:G.players.length}
+function roundNum(){return Math.floor(G.turn/units())+1}
+
+function nextTurn(){
+  if(S.rounds&&roundNum()>S.rounds)return endGame();
+  let actor,teamIdx=-1;
+  if(G.mode==='team'){teamIdx=G.turn%G.teams.length;const tm=G.teams[teamIdx];actor=tm.players[tm.ptr%tm.players.length]}
+  else actor=G.players[G.turn%G.players.length].name;
+  T={actor,teamIdx,skipsLeft:S.skips,hits:[],skipped:[],cur:null,started:false,remaining:S.time,endAt:0};
+  $('roundTag').textContent=S.rounds?`Rodada ${roundNum()} de ${S.rounds}`:`Rodada ${roundNum()} · sem limite`;
+  $('passName').textContent=actor;$('passName2').textContent=actor;
+  $('passTeam').innerHTML=teamIdx>=0?`<span class="teamtag" style="color:${G.teams[teamIdx].color}">${esc(G.teams[teamIdx].name)}</span>`:'';
+  renderScore($('passScore'));
+  show('pass');
+}
+$('showWordBtn').onclick=()=>{T.cur=drawWord();showWord()};
+
+function showWord(){
+  const th=THEME_BY_ID[T.cur.t];
+  $('wTheme').textContent=th.emoji+' '+th.name;
+  const lv=LEVELS[DIFF.get(T.cur.w)];$('wLevel').textContent=lv.emoji+' '+lv.name+(S.weighted?` · ${DIFF.get(T.cur.w)} pt`+(DIFF.get(T.cur.w)>1?'s':''):'');$('wLevel').style.background=lv.color;
+  $('wWord').textContent=T.cur.w;
+  $('wSkip').textContent=`⏭ Pular (${T.skipsLeft})`;
+  $('wSkip').disabled=T.skipsLeft<=0;
+  $('wHide').textContent=T.started?'🙈 Esconder e continuar':'🙈 Esconder e começar';
+  updateTimerLabels();
+  show('word');
+}
+$('wSkip').onclick=()=>doSkip();
+$('wHide').onclick=()=>{if(!T.started){T.started=true;startTimer()}showPlay()};
+
+function showPlay(){
+  const th=THEME_BY_ID[T.cur.t];
+  const lvp=LEVELS[DIFF.get(T.cur.w)];
+  $('playTheme').textContent=S.showTheme?`${th.emoji} ${th.name} · ${lvp.emoji} ${lvp.name}`:'';
+  $('playWho').textContent='🎭 '+T.actor+(T.teamIdx>=0?' · '+G.teams[T.teamIdx].name:'');
+  $('playHits').textContent=S.wordMode==='many'?`✅ ${T.hits.length}`:'';
+  $('playHits').style.display=S.wordMode==='many'?'':'none';
+  $('skipBtn').textContent=`⏭ Pular (${T.skipsLeft})`;
+  $('skipBtn').disabled=T.skipsLeft<=0;
+  $('missBtn').textContent=S.wordMode==='many'?'⏹ Encerrar vez':'❌ Não acertaram';
+  hidePeek();updateTimerLabels();
+  show('play');
+}
+
+/* espiar segurando */
+const peek=$('peek');
+function showPeek(e){if(e)e.preventDefault();peek.classList.add('peek');$('peekTxt').innerHTML=`<div class="pw">${esc(T.cur.w)}</div>`}
+function hidePeek(){peek.classList.remove('peek');$('peekTxt').textContent='👁️ Segure aqui para espiar a palavra'}
+peek.addEventListener('pointerdown',showPeek);
+['pointerup','pointerleave','pointercancel'].forEach(ev=>peek.addEventListener(ev,hidePeek));
+peek.addEventListener('contextmenu',e=>e.preventDefault());
+
+function doSkip(){
+  if(T.skipsLeft<=0)return;
+  T.skipsLeft--;T.skipped.push(T.cur.w);T.cur=drawWord();showWord();
+}
+$('skipBtn').onclick=doSkip;
+
+$('hitBtn').onclick=()=>{
+  beep(1046,.12);vibrate(60);confetti(90);
+  if(G.mode==='ind'){pauseTimer();
+    const others=G.players.filter(p=>p.name!==T.actor);
+    {const p=pointsFor(T.cur.w);$('guessInfo').textContent=`Quem acertou e quem fez a mímica ganham ${p} ponto${p>1?'s':''} cada.`}
+    $('guessers').innerHTML=others.map(p=>`<button class="btn white big" data-g="${esc(p.name)}">${esc(p.name)}</button>`).join('');
+    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+      const pts=pointsFor(T.cur.w);G.players.find(p=>p.name===b.dataset.g).score+=pts;G.players.find(p=>p.name===T.actor).score+=pts;
+      T.hits.push({w:T.cur.w,by:b.dataset.g,pts});afterHit()});
+    show('guess');
+  }else{const pts=pointsFor(T.cur.w);G.teams[T.teamIdx].score+=pts;T.hits.push({w:T.cur.w,pts});afterHit()}
+};
+$('guessCancel').onclick=()=>{resumeTimer();showPlay()};
+
+function afterHit(){
+  if(S.wordMode==='many'&&S.time>0&&(T.paused?T.remaining:remainingNow())>0){
+    resumeTimer();T.cur=drawWord();showWord();
+  }else endTurn('hit');
+}
+$('missBtn').onclick=()=>{endTurn(S.wordMode==='many'?'stop':'miss')};
+
+/* timer */
+function remainingNow(){return Math.max(0,Math.ceil((T.endAt-Date.now())/1000))}
+function startTimer(){if(S.time<=0)return;T.endAt=Date.now()+S.time*1000;T.paused=false;tick();timerId=setInterval(tick,250)}
+function pauseTimer(){if(S.time<=0||T.paused)return;T.remaining=remainingNow();T.paused=true;clearInterval(timerId)}
+function resumeTimer(){if(S.time<=0||!T.paused)return;T.endAt=Date.now()+T.remaining*1000;T.paused=false;clearInterval(timerId);timerId=setInterval(tick,250)}
+function stopTimer(){clearInterval(timerId);timerId=null}
+let lastBeep=-1;
+function tick(){
+  const r=remainingNow();T.remaining=r;updateTimerLabels();
+  if(r<=5&&r>0&&r!==lastBeep){lastBeep=r;beep(700,.07)}
+  if(r<=0){stopTimer();beep(300,.35,3);vibrate([300,100,300]);endTurn('time');shakeScreen()}
+}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m?`${m}:${String(x).padStart(2,'0')}`:String(x)}
+function updateTimerLabels(){
+  const ring=$('ring');
+  if(S.time<=0){$('timer').textContent='∞';ring.classList.remove('low');$('ringProg').style.strokeDashoffset=0;$('wordTimer').textContent='⏱️ Sem tempo';return}
+  const r=T.started?(T.paused?T.remaining:remainingNow()):S.time;
+  $('timer').textContent=fmt(r);ring.classList.toggle('low',T.started&&r<=10);$('ringProg').style.strokeDashoffset=(326.7*(1-r/S.time)).toFixed(1);
+  $('wordTimer').textContent=T.started?`⏱️ ${fmt(r)}`:`⏱️ ${fmt(S.time)} (começa ao esconder)`;
+}
+
+function endTurn(reason){
+  if(!T||T.done)return;T.done=true;stopTimer();lastBeep=-1;
+  if(G.mode==='team')G.teams[T.teamIdx].ptr++;
+  G.turn++;
+  const many=S.wordMode==='many';
+  const titles={hit:'🎉 Acertou!',miss:'😅 Não acertaram',time:'⏰ Tempo esgotado!',stop:'⏹ Vez encerrada'};
+  $('resTitle').textContent=many&&reason!=='hit'?`${titles[reason]}`:titles[reason];
+  if(many){
+    const tot=T.hits.reduce((s,x)=>s+(x.pts||1),0);$('resLabel').textContent=`${T.actor} acertou ${T.hits.length} · +${tot} ponto${tot===1?'':'s'}`+(T.hits.length?'':' 😢');
+    $('resWord').textContent=T.cur&&reason!=='hit'?'':'';
+    const items=T.hits.map(h=>`<span class="ok">✅ ${esc(h.w)}${h.by?' · '+esc(h.by):''}${S.weighted?' (+'+h.pts+')':''}</span>`)
+      .concat(T.skipped.map(w=>`<span class="sk">${esc(w)}</span>`));
+    if(reason!=='hit'&&T.cur)items.push(`<span>⏳ ${esc(T.cur.w)}</span>`);
+    $('resList').innerHTML=items.join('');
+  }else{
+    {const hh=T.hits[0];const pt=hh?` (+${hh.pts} ponto${hh.pts>1?'s':''})`:'';const lv=T.cur?LEVELS[DIFF.get(T.cur.w)]:null;$('resLabel').textContent=(reason==='hit'?(hh&&hh.by?`${hh.by} acertou${pt}! `:`+${hh.pts} ponto${hh.pts>1?'s':''}! `):'')+'A palavra '+(lv?lv.emoji+' '+lv.name.toLowerCase()+' ':'')+'era';}
+    $('resWord').textContent=T.cur?T.cur.w:'';
+
+    $('resList').innerHTML=T.skipped.length?T.skipped.map(w=>`<span class="sk">${esc(w)}</span>`).join(''):'';
+  }
+  renderScore($('resScore'));
+  const last=S.rounds&&roundNum()>S.rounds;
+  $('nextBtn').textContent=last?'🏆 Ver resultado':'Próxima vez ▶';
+  show('result');
+}
+$('nextBtn').onclick=()=>nextTurn();
+$('resEnd').onclick=()=>{if(confirm('Encerrar o jogo e ver o placar final?'))endGame()};
+$('endEarly').onclick=()=>{if(confirm('Encerrar o jogo e ver o placar final?'))endGame()};
+
+function ranking(){
+  return (G.mode==='team'?G.teams.map(t=>({name:t.name,score:t.score,color:t.color})):G.players.map(p=>({name:p.name,score:p.score}))).sort((a,b)=>b.score-a.score);
+}
+function renderScore(el){
+  const r=ranking();const cur=T?(G.mode==='team'&&T.teamIdx>=0?G.teams[T.teamIdx].name:T.actor):null;
+  el.innerHTML=r.map((u,i)=>`<div class="srow ${u.name===cur?'me':''}"><span class="medal">${['🥇','🥈','🥉'][i]&&u.score>0?['🥇','🥈','🥉'][i]:(i+1)+'º'}</span><span class="n">${u.color?`<i class="dot" style="background:${u.color}"></i>`:''}${esc(u.name)}</span><span class="p">${u.score}</span></div>`).join('');
+}
+function endGame(){
+  stopTimer();const r=ranking();
+  const top=r.filter(u=>u.score===r[0].score);
+  $('winner').textContent=r[0].score===0?'Ninguém pontuou 😅':top.length>1?'Empate! '+top.map(u=>u.name).join(' e '):r[0].name+' venceu!';
+  T=null;renderScore($('endScore'));beep(523,.12);setTimeout(()=>beep(659,.12),150);setTimeout(()=>beep(784,.25),300);
+  show('end');if(r[0].score>0){confetti(220);setTimeout(()=>confetti(160),700)}
+}
+$('again').onclick=()=>$('startBtn').click();
+$('toSetup').onclick=()=>{G=null;renderSetup();show('setup')};
+function goHome(){if(G&&!confirm('Voltar para o início? A partida atual será perdida.'))return;stopTimer();G=null;T=null;renderSetup();show('setup')}
+document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=goHome);
+
+renderSetup();
+<\/script>
+</body>
+</html>
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -594,24 +1259,35 @@ $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
 $('#snd').onclick=()=>{S.cfg.sound=!S.cfg.sound;save();render();if(S.cfg.sound)sparkle()};
 
 function renderHint(t,shown){
-  let step=0,h,target=null;
-  if(!S.singers.length){h=['👥','Comece adicionando quem vai cantar. Toque aqui.',()=>tab('people')]}
-  else if(!t){step=1;h=['🎡','Passo 1: toque em “Sortear alguém” pra escolher quem canta.',()=>$('#drawNow').click()];target='#drawNow'}
-  else if(!shown){step=1;h=['🎡','Passo 1: gire a roleta pra revelar quem canta.',()=>$('#spinNow').click()];target='#spinNow'}
-  else if(!t.vid){step=2;h=['🎵','Passo 2: escolha a música. Busque acima ou toque em “Me surpreenda”.',()=>$('#surprise').click()];target='#surprise'}
-  else if(!t.started){step=3;h=['▶️','Passo 3: todo mundo pronto? Toque em “Começar a cantar”.',()=>$('#startBtn').click()];target='#startBtn'}
-  else{step=4;h=['📣','Passo 4: acabou a música? Toque em “Hora da nota”.',()=>$('#scoreBtn').scrollIntoView({behavior:'smooth',block:'center'})];target='#scoreBtn'}
+  let step=0,txt,main,alt=null;
+  if(!S.singers.length){txt='Comece pela aba Festa: adicione quem vai cantar.';main=['👥 Adicionar quem canta',()=>tab('people')]}
+  else if(!t){step=1;txt='A fila está vazia. Deixe a roleta escolher quem canta.';main=['🎡 Sortear alguém',()=>$('#drawNow').click()];alt=['Escolher na aba Festa',()=>tab('people')]}
+  else if(!shown){step=1;txt='Gire a roleta pra revelar quem vai cantar.';main=['🎡 Girar a roleta',()=>$('#spinNow').click()]}
+  else if(!t.vid){step=2;txt='Busque a música no campo acima, ou deixe com a gente.';main=['🎲 Me surpreenda',()=>$('#surprise').click()];alt=['Buscar música ↑',()=>{$('#q').focus()}]}
+  else if(!t.started){step=3;txt='Todo mundo pronto? Solta o play!';main=['▶ Começar a cantar',()=>$('#startBtn').click()];alt=['Trocar música',()=>$('#surprise').click()]}
+  else{step=4;txt='Quando a música acabar, a galera faz barulho por 3 s e isso vira a nota.';main=['📣 Hora da nota',()=>$('#scoreBtn').click()];alt=['↺ Tocar de novo',()=>$('#startBtn').click()]}
   $$('#steps div').forEach(d=>{const n=+d.dataset.s;d.className=n<step?'done':n===step?'on':''});
   $('#steps').hidden=!step;
-  $('#startBtn').hidden=!(shown&&t.vid);$('#startBtn').textContent=t&&t.started?'↺ Tocar de novo':'▶ Começar a cantar';
-  $$('.focus').forEach(e=>e.classList.remove('focus'));
-  if(target)$(target).classList.add('focus');
-  if(step===2)$('#qForm').classList.add('focus');
-  $('#hintIcon').textContent=h[0];$('#hintTxt').textContent=h[1];$('#hint').onclick=()=>{ac();h[2]()};
+  $('#hintTxt').textContent=txt;
+  $('#mainBtn').textContent=main[0];$('#mainBtn').onclick=()=>{ac();main[1]()};
+  $('#altBtn').hidden=!alt;if(alt){$('#altBtn').textContent=alt[0];$('#altBtn').onclick=()=>{ac();alt[1]()}}
+  $('#skip').hidden=!t;
+  $('#startBtn').hidden=!(shown&&t.vid);
+  $('#qForm').classList.toggle('focus',step===2);
 }
 function playVideo(){const f=$('#player iframe');try{f&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}
 $('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}playVideo();t.started=true;save();render();toast('🎤 Solta a voz, '+label(t)+'!')};
-function firstRun(){if(!S.seenHelp)$('#helpO').hidden=false}
+function firstRun(){if(S.game==='mimica')openGame('mimica');else if(!S.seenHelp)$('#helpO').hidden=false}
+function openGame(g){
+  if(g==='mimica'){
+    const f=$('#mimFrame');
+    if(!f.dataset.loaded){f.srcdoc=document.getElementById('mimicaSrc').textContent.replace(/<\\\/script/gi,'</'+'script');f.dataset.loaded='1'}
+    $('#mimica').hidden=false;
+  }else $('#mimica').hidden=true;
+  S.game=g;save();
+}
+$('#toMimica').onclick=()=>openGame('mimica');
+$('#toKaraoke').onclick=()=>openGame('karaoke');
 $('#helpBtn').onclick=()=>{$('#helpO').hidden=false};
 $('#helpGo').onclick=()=>{$('#helpO').hidden=true;S.seenHelp=true;save();ac();if(!S.singers.length)tab('people')};
 
@@ -645,7 +1321,7 @@ function render(){
   $('#thPill').hidden=!(shown&&t.theme);if(shown&&t.theme)$('#thPill').innerHTML='🎯 <span><b>Tema:</b> '+esc(t.theme)+' · vale +5</span>';
   renderHint(t,shown);
   $('#chPill').hidden=!(shown&&t.challenge);if(shown&&t.challenge)$('#chPill').innerHTML='⚡ <span><b>Desafio:</b> '+esc(t.challenge)+'</span>';
-  if(shown&&t.song){$('#songNow').textContent=t.song;$('#songNow').className=''}else{$('#songNow').textContent='Ainda não escolhida';$('#songNow').className='dim'}
+  if(shown&&t.song){$('#songNow').textContent='🎵 '+t.song;$('#songNow').className=''}else{$('#songNow').textContent='';$('#songNow').className='dim'}
   $('#scoreBtn').disabled=!shown;
   $('#skip').disabled=!t;
   const up=S.queue.slice(S.current+1,S.current+5);
@@ -885,6 +1561,7 @@ $('#skip').onclick=()=>{if(cur()){S.current++;save()}nextTurn()};
 
 function showScore(t,leader){
   const total=t.score,tier=TIERS.find(x=>total>=x[0]);
+  lastScored={who:label(t),song:t.song,score:total,title:tier[1]};
   $('#sNames').textContent=label(t);
   $('#sTitle').textContent=tier[1];$('#sTitle').className='';$('#sTitle').style.color=total>=92?'var(--gold)':'var(--ink)';
   $('#sBrk').innerHTML=`<span>Galera <b>${t.base}</b></span>`+(t.clap?`<span>Aplausos <b>+${t.clap}</b></span>`:'')+(t.chOk?`<span>Desafio <b>+10</b></span>`:'')+(t.thOk?`<span>Tema <b>+5</b></span>`:'');
@@ -939,8 +1616,9 @@ $('#endNight').onclick=()=>{
 $('#podPhoto').onclick=()=>makePhoto(curEntry());
 $('#hall').onclick=e=>{const b=e.target.closest('[data-hp]');if(b)makePhoto(S.hall[+b.dataset.hp])};
 let photoBlob=null;
-async function makePhoto(e){
-  if(!e||!e.top.length)return;
+let lastEntry=null;
+async function makePhoto(e,img){
+  if(!e||!e.top.length)return;lastEntry=e;snapCtx=null;
   try{await document.fonts.load('700 60px Fredoka');await document.fonts.load('600 30px Fredoka')}catch(err){}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F=(w,sz)=>`${w} ${sz}px Fredoka, Nunito, sans-serif`;
@@ -956,9 +1634,21 @@ async function makePhoto(e){
   x.save();rr(P.x,P.y,P.w,P.h,14);x.clip();
   let g=x.createRadialGradient(540,120,50,540,500,800);g.addColorStop(0,'#4a1a92');g.addColorStop(.6,'#1d0c46');g.addColorStop(1,'#0d0626');x.fillStyle=g;x.fillRect(P.x,P.y,P.w,P.h);
   [['#ff3d8b',230,-.35],['#ffd23f',540,0],['#2ee6d6',850,.35]].forEach(([col,bx,a])=>{x.save();x.translate(bx,P.y);x.rotate(a);const lg=x.createLinearGradient(0,0,0,800);lg.addColorStop(0,col+'88');lg.addColorStop(1,col+'00');x.fillStyle=lg;x.beginPath();x.moveTo(-30,0);x.lineTo(30,0);x.lineTo(170,820);x.lineTo(-170,820);x.closePath();x.fill();x.restore()});
+  if(img){
+    // foto da galera, recortada pra preencher o quadro
+    const sc=Math.max(P.w/img.width,P.h/img.height),iw=img.width*sc,ih=img.height*sc;
+    x.drawImage(img,P.x+(P.w-iw)/2,P.y+(P.h-ih)/2,iw,ih);
+    let tg=x.createLinearGradient(0,P.y,0,P.y+240);tg.addColorStop(0,'rgba(13,6,38,.75)');tg.addColorStop(1,'rgba(13,6,38,0)');x.fillStyle=tg;x.fillRect(P.x,P.y,P.w,240);
+    let bg=x.createLinearGradient(0,P.y+P.h-260,0,P.y+P.h);bg.addColorStop(0,'rgba(13,6,38,0)');bg.addColorStop(1,'rgba(13,6,38,.85)');x.fillStyle=bg;x.fillRect(P.x,P.y+P.h-260,P.w,260);
+  }
   x.textAlign='center';x.fillStyle='#ffd23f';x.font=F(600,30);x.fillText('★  NOITE DE KARAOKÊ  ★',540,160);
-  x.fillStyle='rgba(255,248,236,.7)';x.font=F(500,26);x.fillText(e.d,540,200);
+  x.fillStyle='rgba(255,248,236,.85)';x.font=F(500,26);x.fillText(e.d,540,200);
+  if(img){
+    const med=['🥇','🥈','🥉'];const parts=e.top.map((p,k)=>med[k]+' '+p.name+' '+p.total);
+    x.font=F(700,parts.join('   ').length>34?32:40);x.fillStyle='#fff8ec';x.fillText(parts.join('    '),540,P.y+P.h-48);
+  }
   // podio
+  if(!img){
   const base=930,bw=230,cols=[['#f2f4fa','#cfd3e0'],['#ffe29a','#ffd23f'],['#f6c39f','#e39a6a']],hs=[240,330,170],xs=[300,540,780],ord=[1,0,2];
   ord.forEach((ri,k)=>{const p=e.top[ri];if(!p)return;const bx=xs[k]-bw/2,h=hs[k];
     const lg=x.createLinearGradient(0,base-h,0,base);lg.addColorStop(0,cols[k][0]);lg.addColorStop(1,cols[k][1]);x.fillStyle=lg;rr(bx,base-h,bw,h+20,22);x.fill();
@@ -967,6 +1657,7 @@ async function makePhoto(e){
     x.fillStyle='#ffd23f';x.font=F(600,30);x.fillText(p.total+' pts',xs[k],base-h-22);
     if(ri===0){x.font='76px serif';x.fillText('👑',xs[k],base-h-120)}
   });
+  }
   x.restore();
   // lampadas em volta da foto
   for(let k=0;k<4;k++){}
@@ -983,7 +1674,55 @@ async function makePhoto(e){
   x.textAlign='right';x.font=F(700,30);x.fillStyle='#ff3d8b';x.fillText('🎤 Karaokê',W-70,H-62);
   c.toBlob(b=>{photoBlob=b;$('#photoImg').src=URL.createObjectURL(b);$('#photoO').hidden=false;sparkle()},'image/png');
 }
-$('#photoClose').onclick=()=>{$('#photoO').hidden=true};
+async function makeSnap(img,ctx){
+  try{await document.fonts.load('700 60px Fredoka');await document.fonts.load('600 30px Fredoka')}catch(err){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F=(w,sz)=>`${w} ${sz}px Fredoka, Nunito, sans-serif`;
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  x.fillStyle='#1a0d3d';x.fillRect(0,0,W,H);rr(30,30,W-60,H-60,28);x.fillStyle='#fff8ec';x.fill();
+  const cc=['#ff3d8b','#2ee6d6','#ffd23f','#b6f23e','#ff8a3d'];
+  for(let k=0;k<90;k++){const px=40+Math.random()*(W-80),py=40+Math.random()*(H-80);if(px>80&&px<W-80&&py>80&&py<1250)continue;x.save();x.translate(px,py);x.rotate(Math.random()*6);x.fillStyle=cc[k%5];x.globalAlpha=.85;x.fillRect(-7,-4,14,8);x.restore()}
+  x.globalAlpha=1;
+  const P={x:90,y:90,w:900,h:900};
+  x.save();rr(P.x,P.y,P.w,P.h,14);x.clip();
+  const sc=Math.max(P.w/img.width,P.h/img.height),iw=img.width*sc,ih=img.height*sc;
+  x.drawImage(img,P.x+(P.w-iw)/2,P.y+(P.h-ih)/2,iw,ih);
+  let tg=x.createLinearGradient(0,P.y,0,P.y+200);tg.addColorStop(0,'rgba(13,6,38,.7)');tg.addColorStop(1,'rgba(13,6,38,0)');x.fillStyle=tg;x.fillRect(P.x,P.y,P.w,200);
+  x.textAlign='center';x.fillStyle='#ffd23f';x.font=F(600,30);x.fillText('★  NOITE DE KARAOKÊ  ★',540,150);
+  if(ctx.score!=null){ // selo com a nota
+    x.save();x.translate(860,860);x.rotate(-.2);x.beginPath();x.arc(0,0,95,0,7);x.fillStyle='#ff3d8b';x.fill();x.lineWidth=8;x.strokeStyle='#ffd23f';x.stroke();
+    x.fillStyle='#fff';x.font=F(700,72);x.textBaseline='middle';x.fillText(String(ctx.score),0,-6);x.font=F(600,22);x.fillText('pontos',0,44);x.restore();x.textBaseline='alphabetic';
+  }
+  x.restore();
+  const dots=(x0,y0,x1,y1,n)=>{for(let k=0;k<=n;k++){const t=k/n;x.beginPath();x.arc(x0+(x1-x0)*t,y0+(y1-y0)*t,7,0,7);x.fillStyle=k%2?'#ff3d8b':'#ffd23f';x.fill()}};
+  dots(P.x,P.y,P.x+P.w,P.y,30);dots(P.x,P.y+P.h,P.x+P.w,P.y+P.h,30);dots(P.x,P.y,P.x,P.y+P.h,30);dots(P.x+P.w,P.y,P.x+P.w,P.y+P.h,30);
+  [[150,70,-.5,'#ff3d8baa'],[930,70,.5,'#2ee6d6aa']].forEach(([tx,ty,a,col])=>{x.save();x.translate(tx,ty);x.rotate(a);x.fillStyle=col;x.fillRect(-80,-22,160,44);x.restore()});
+  x.textAlign='center';x.fillStyle='#2a1400';
+  const big=ctx.who?(ctx.title?'🎤 '+ctx.who+' · '+ctx.title:'🎤 '+ctx.who+' no palco!'):'🎤 Noite de karaokê!';
+  let fs=56;x.font=F(700,fs);while(x.measureText(big).width>920&&fs>34){fs-=2;x.font=F(700,fs)}
+  x.fillText(big,540,1095);
+  x.font=F(600,30);x.fillStyle='#5a3a6e';
+  const sub=[ctx.song?'🎵 '+(ctx.song.length>48?ctx.song.slice(0,47)+'…':ctx.song):'',today()].filter(Boolean);
+  sub.forEach((l,k)=>x.fillText(l,540,1155+k*44));
+  x.textAlign='right';x.font=F(700,30);x.fillStyle='#ff3d8b';x.fillText('🎤 Karaokê',W-70,H-62);
+  c.toBlob(b=>{photoBlob=b;$('#photoImg').src=URL.createObjectURL(b);$('#photoO').hidden=false;$('#scoreO').hidden=true;sparkle()},'image/png');
+}
+$('#photoClose').onclick=()=>{$('#photoO').hidden=true;if(snapCtx&&snapCtx.score!=null&&lastScored===snapCtx){$('#scoreO').hidden=false}};
+let camEntry=null,snapCtx=null;
+function openCam(entry){camEntry=entry;snapCtx=null;$('#camIn').value='';$('#camIn').click()}
+function openSnap(ctx){camEntry=null;snapCtx=ctx||{};$('#camIn').value='';$('#camIn').click()}
+let lastScored=null;
+$('#snapBtn').onclick=()=>{const t=cur();openSnap(t&&(t.revealed||!S.cfg.wheel)?{who:label(t),song:t.song}:{})};
+$('#sSnap').onclick=()=>openSnap(lastScored);
+$('#podCam').onclick=()=>openCam(curEntry());
+$('#photoCam').onclick=()=>{if(snapCtx)openSnap(snapCtx);else openCam(lastEntry||curEntry())};
+$('#camIn').onchange=()=>{
+  const f=$('#camIn').files[0];if(!f||(!camEntry&&!snapCtx))return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{if(snapCtx)makeSnap(im,snapCtx);else if(camEntry)makePhoto(camEntry,im);URL.revokeObjectURL(url)};
+  im.onerror=()=>toast('Não consegui abrir a foto');
+  im.src=url;
+};
 $('#photoShare').onclick=async()=>{
   if(!photoBlob)return;const f=new File([photoBlob],'karaoke-podio.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Noite de Karaokê'});else toast('Toque e segure a imagem para salvar')}catch(e){}
