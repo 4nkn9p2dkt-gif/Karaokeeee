@@ -8,8 +8,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Karaokê">
 <meta name="theme-color" content="#0e0f1c">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Karaokê</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e0f1c;--card:#171929;--card2:#1f2236;--line:rgba(255,255,255,.08);--ink:#f6f4fb;--dim:rgba(246,244,251,.56);--acc:#ff5c8a;--mint:#5ee6c9;--gold:#f5c66b;--silver:#cfd3e0;--bronze:#e39a6a;--r:20px}
@@ -46,7 +49,7 @@ header{display:flex;align-items:center;gap:14px;padding:14px 20px 10px;flex-wrap
 nav{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:16px;border:1px solid var(--line)}
 nav button{border:0;background:none;min-height:40px;border-radius:12px;font-weight:500}
 nav button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
-#snd{min-width:46px;padding:0}
+#snd,#tvBtn{min-width:46px;padding:0}
 .view{flex:1;overflow:hidden;display:flex}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .lbl{font-size:12px;letter-spacing:.02em;color:var(--dim);margin-bottom:6px;font-weight:500}
@@ -57,9 +60,10 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 12px}
   <div class="logo"><i></i>Karaokê</div>
   <nav role="tablist">
     <button role="tab" data-v="stage" aria-selected="true">Palco</button>
-    <button role="tab" data-v="people" aria-selected="false">Partida</button>
+    <button role="tab" data-v="people" aria-selected="false">Festa</button>
     <button role="tab" data-v="board" aria-selected="false">Placar</button>
   </nav>
+  <button id="tvBtn" aria-label="Modo TV">📺</button>
   <button id="snd" aria-label="Som da plateia">🔊</button>
 </header>
 
@@ -103,7 +107,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
     </form>
     <div id="player">
       <div id="results" class="results" hidden></div>
-      <div id="empty"><div><b>Que música vai ser?</b><span class="dim">Busque acima, ou deixe as músicas escolhidas antes na aba Partida.</span></div></div>
+      <div id="empty"><div><b>Que música vai ser?</b><span class="dim">Busque acima, ou deixe as músicas escolhidas antes na aba Festa.</span></div></div>
     </div>
     <details>
       <summary>Colar um link do YouTube</summary>
@@ -113,6 +117,12 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
         <button id="playUrl" class="mint">Tocar</button>
       </div>
     </details>
+    <div id="tvBar" hidden>
+      <div class="tvNow"><div class="lbl">Agora cantando</div><div id="tvNow"></div><div id="tvSong"></div></div>
+      <div id="tvCh" class="pill" hidden></div>
+      <div class="tvNext"><div class="lbl">Depois</div><div id="tvNext"></div></div>
+      <div id="tvQrBox" hidden><div id="tvQr"></div><div>Peça sua música</div></div>
+    </div>
   </div>
   <aside id="side">
     <div class="card">
@@ -121,7 +131,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
       <div id="nowSub" class="small dim" style="margin-top:6px"></div>
       <div id="chPill" class="pill" hidden></div>
       <button id="spinNow" class="pri" style="width:100%;margin-top:14px" hidden>Girar a roleta</button>
-      <button id="podNow" class="pri" style="width:100%;margin-top:14px" hidden>Ver o pódio 🏆</button>
+      <button id="drawNow" class="pri" style="width:100%;margin-top:14px" hidden>Sortear alguém 🎡</button>
     </div>
     <div class="card">
       <div class="lbl">Música</div>
@@ -184,20 +194,37 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
         <div class="chips" id="chips"></div>
       </div>
       <div class="card col">
-        <h2 style="margin-bottom:4px">Rodada</h2>
+        <h2 style="margin-bottom:4px">Sortear alguém</h2>
         <div class="seg" id="seg">
-          <button data-m="pairs">Duplas</button>
           <button data-m="solo">Solo</button>
-          <button data-m="mixed">Misto</button>
+          <button data-m="duo">Dupla</button>
+          <button data-m="any">Surpresa</button>
         </div>
-        <button id="round" class="pri">Sortear rodada</button>
-        <button id="newMatch" class="ghost">Nova partida</button>
-        <p class="small dim" style="margin:2px 0 0">Cada rodada põe todo mundo na fila uma vez. Dá pra somar várias rodadas. Nova partida zera fila e pontos e mantém os nomes.</p>
+        <button id="draw" class="pri">Sortear e pôr na fila</button>
+        <p class="small dim" style="margin:2px 0 0">O sorteio prioriza quem cantou menos. A roleta revela quando chegar a vez. Se a fila esvaziar, o palco oferece um novo sorteio, e a festa não tem fim.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card col">
+        <h2 style="margin-bottom:4px">Pôr na fila</h2>
+        <p class="small dim" style="margin:0">Toque em quem vai cantar (até 3) e escolha a música.</p>
+        <div class="chips" id="selChips" style="margin-top:4px"></div>
+        <button id="addQ" class="mint" disabled>Escolher música e pôr na fila</button>
+      </div>
+      <div class="card col">
+        <h2 style="margin-bottom:4px">Convidados pedem pelo celular</h2>
+        <div class="tog" style="border:0;padding:0"><span>Receber pedidos pelo link<small>Quem abrir o link coloca música na fila</small></span><button class="sw" id="shareSw" role="switch"></button></div>
+        <div id="shareBox" hidden>
+          <div id="qr" style="background:#fff;padding:12px;border-radius:16px;width:max-content;margin:12px auto"></div>
+          <div class="small dim" id="shareUrl" style="text-align:center;overflow-wrap:anywhere"></div>
+          <div class="row" style="margin-top:10px;justify-content:center"><button id="copyLink">Copiar link</button><button id="newRoom" class="ghost">Gerar link novo</button></div>
+          <div class="small" id="shareMsg" style="text-align:center;margin-top:6px"></div>
+        </div>
       </div>
     </div>
     <div class="card" id="queueCard" hidden>
-      <h2>Fila e músicas</h2>
-      <p class="small dim" style="margin:-6px 0 6px">Escolha as músicas antes: quando chegar a vez, o vídeo já entra no palco.</p>
+      <h2>Fila</h2>
+      <p class="small dim" style="margin:-6px 0 6px">📱 = pedido de convidado · 🎡 = sorteio. Escolha as músicas antes: quando chegar a vez, o vídeo já entra no palco.</p>
       <div id="queue"></div>
     </div>
     <div class="two">
@@ -233,7 +260,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
 <section id="board" class="view" hidden>
   <div class="scroll"><div class="wrap">
     <div class="card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2 style="flex:1;margin:0">Ranking da partida</h2><button id="podBtn" class="pri">Pódio 🏆</button></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap"><h2 style="flex:1;margin:0">Ranking da noite</h2><button id="podBtn" class="pri">Pódio 🏆</button><button id="endNight" class="ghost">Encerrar a noite</button></div>
       <div id="rank"></div>
     </div>
     <div class="card">
@@ -340,21 +367,79 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
 
 <div id="podO" class="ov" hidden>
   <div style="width:100%">
-    <h3>Fim de partida</h3>
+    <h3 id="podSub">Até agora</h3>
     <div class="big">O pódio</div>
     <div id="podium"></div>
-    <div class="acts"><button id="podClose">Fechar</button><button id="podNew" class="pri">Nova partida</button></div>
+    <div class="acts"><button id="podClose">Fechar</button><button id="podNew" class="pri" hidden>Zerar e começar outra noite</button></div>
   </div>
 </div>
 
 <div id="pickO" class="ov" hidden>
   <div id="pickBox">
-    <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0" id="pickT">Escolher música</h2><button id="pickX" class="ghost">Fechar</button></div>
+    <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0" id="pickT">Escolher música</h2><button id="pickSkip" class="ghost" hidden>Pôr sem música</button><button id="pickX" class="ghost">Fechar</button></div>
     <form id="pickForm" class="srow"><input id="pickQ" type="search" placeholder="Buscar música no YouTube" autocomplete="off" enterkeyhint="search"><button class="mint">Buscar</button></form>
     <div class="srow"><input id="pickUrl" type="url" placeholder="…ou cole um link do YouTube" autocomplete="off"><button id="pickPaste">Colar</button><button id="pickUse" class="mint">Usar link</button></div>
     <div id="pickRes"><div class="results" id="pickList"><div class="msg">Busque pelo nome da música.</div></div></div>
   </div>
 </div>
+
+<style>
+body.tv header,body.tv #side,body.tv #qForm,body.tv details{display:none!important}
+body.tv #vid{padding:0;gap:0}
+body.tv #player{border-radius:0;border:0}
+body.tv #tvBar{display:flex!important}
+#tvBar{align-items:center;gap:28px;padding:16px 28px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.tvNow{flex:1}
+#tvNow{font:800 clamp(26px,3.6vw,44px)/1.05 Outfit,sans-serif;background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#tvSong{color:var(--dim);font:500 18px Outfit,sans-serif;margin-top:2px}
+#tvCh{margin:0;max-width:30%}
+.tvNext{max-width:26%;font:600 18px/1.3 Outfit,sans-serif}
+#tvNext div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvQrBox{background:#fff;color:#0e0f1c;padding:8px 8px 6px;border-radius:14px;text-align:center;font:600 12px Outfit,sans-serif;flex:none}
+#tvCtl{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:30;display:flex;gap:8px;transition:opacity .4s}
+#tvCtl.idle{opacity:.12}
+#tvCtl button{min-height:44px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:600;z-index:90;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:90vw;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#toast{visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+body.tv #empty .dim{display:none}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.pickable{padding:3px 14px;min-height:38px;cursor:pointer}
+.q .tools{display:flex;gap:6px}
+.q .tools button{min-width:38px;padding:0 10px}
+/* convidado */
+#guest{position:relative;z-index:1;height:100%;overflow-y:auto;padding:24px 18px 40px}
+#guest .wrap{max-width:560px}
+#guest .logo{font-size:30px;margin:6px 0 4px}
+#guest label{display:grid;gap:6px;font-size:14px;color:var(--dim);font-weight:500}
+#gNow{font:700 26px/1.15 Outfit,sans-serif}
+#gList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#gList li{display:flex;gap:10px}
+#gList li .n{color:var(--dim);font:600 14px Outfit,sans-serif;width:18px}
+#gList em{display:block;font-style:normal;color:var(--dim);font-size:13px}
+</style>
+<div id="toast"></div>
+<div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Pontuar</button><button id="tvExit">Sair da TV</button></div>
+<section id="guest" hidden>
+  <div class="wrap">
+    <div class="logo"><i></i>Karaokê</div>
+    <p class="dim" style="margin:0 0 6px">Peça sua música. Ela entra na fila do palco na hora.</p>
+    <form id="gForm" class="card col">
+      <label>Quem vai cantar<input id="gName" type="text" placeholder="Seu nome" autocomplete="given-name" maxlength="30" required></label>
+      <label>Vai cantar junto com alguém? (opcional)<input id="gPartner" type="text" placeholder="Nome da outra pessoa" maxlength="30"></label>
+      <label>Música<input id="gSong" type="text" placeholder="Ex.: Evidências – Chitãozinho & Xororó" maxlength="90" required></label>
+      <label>Link do YouTube (opcional)<input id="gLink" type="url" placeholder="Se já tiver o vídeo de karaokê" maxlength="200"></label>
+      <button class="pri" id="gSend">Pôr na fila 🎤</button>
+      <div class="small" id="gMsg"></div>
+    </form>
+    <div class="card" style="margin-top:14px">
+      <div class="lbl">No palco agora</div>
+      <div id="gNow" class="dim">—</div>
+      <div class="lbl" style="margin-top:16px">Próximos na fila</div>
+      <ol id="gList"><li class="dim">Carregando…</li></ol>
+    </div>
+  </div>
+</section>
 
 <script>
 {
@@ -367,12 +452,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- estado ---------- */
 const CFG={wheel:true,ch:true,clap:true,sound:true};
-let S={singers:[],queue:[],current:0,history:[],mode:'mixed',podDone:false,cfg:{...CFG}};
+let S={singers:[],queue:[],current:0,history:[],draw:'any',room:'',share:false,seen:[],cfg:{...CFG}};
 try{const d=JSON.parse(localStorage.getItem('karaoke')||'null');if(d)S={...S,...d,cfg:{...CFG,...(d.cfg||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem('karaoke',JSON.stringify(S))}catch(e){}};
 const label=t=>t.names.join(' & ');
 const cur=()=>S.queue[S.current]||null;
-const over=()=>S.queue.length>0&&S.current>=S.queue.length;
+const GUEST=new URLSearchParams(location.search).get('pedir');
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function ranking(){
   const d={};
   for(const t of S.history)for(const n of t.names)(d[n]=d[n]||[]).push(t.score);
@@ -410,55 +496,112 @@ $('#snd').onclick=()=>{S.cfg.sound=!S.cfg.sound;save();render();if(S.cfg.sound)s
 function render(){
   const t=cur(),r=ranking();
   $('#snd').textContent=S.cfg.sound?'🔊':'🔇';
-  $('#spinNow').hidden=!(t&&!t.revealed&&S.cfg.wheel);
-  $('#podNow').hidden=!(over()&&r.length);
-  if(t){$('#nowLbl').textContent=t.revealed||!S.cfg.wheel?'Agora cantando':'Próxima vez';$('#now').textContent=t.revealed||!S.cfg.wheel?label(t):'?';$('#now').className='grad';$('#nowSub').textContent=''}
-  else if(over()&&r.length){$('#nowLbl').textContent='Fim da partida';$('#now').textContent='🏆 '+r[0].name;$('#now').className='grad';$('#nowSub').textContent=r[0].total+' pontos'}
-  else{$('#nowLbl').textContent='Agora cantando';$('#now').textContent='Ninguém na fila';$('#now').className='';$('#nowSub').textContent='Adicione os nomes na aba Partida e sorteie uma rodada.'}
-  const showCh=t&&t.challenge&&(t.revealed||!S.cfg.wheel);
-  $('#chPill').hidden=!showCh;if(showCh)$('#chPill').innerHTML='⚡ <span><b>Desafio:</b> '+esc(t.challenge)+'</span>';
-  if(t&&t.song&&(t.revealed||!S.cfg.wheel)){$('#songNow').textContent=t.song;$('#songNow').className=''}else{$('#songNow').textContent='Ainda não escolhida';$('#songNow').className='dim'}
-  $('#scoreBtn').disabled=!scoring&&!(t&&(t.revealed||!S.cfg.wheel));
+  const shown=t&&(t.revealed||!S.cfg.wheel);
+  $('#spinNow').hidden=!(t&&!shown);
+  $('#drawNow').hidden=!!t||!S.singers.length;
+  if(t){$('#nowLbl').textContent=shown?'Agora cantando':'Próxima vez';$('#now').textContent=shown?label(t):'?';$('#now').className='grad';$('#nowSub').textContent=t.by==='guest'?'📱 Pedido pelo celular':''}
+  else if(S.singers.length){$('#nowLbl').textContent='Fila vazia';$('#now').textContent='Quem vai agora?';$('#now').className='';$('#nowSub').textContent=S.share?'Sorteie alguém ou espere os pedidos dos convidados.':'Sorteie alguém ou ponha na fila pela aba Festa.'}
+  else{$('#nowLbl').textContent='Agora cantando';$('#now').textContent='Ninguém na fila';$('#now').className='';$('#nowSub').textContent='Adicione os nomes na aba Festa.'}
+  $('#chPill').hidden=!(shown&&t.challenge);if(shown&&t.challenge)$('#chPill').innerHTML='⚡ <span><b>Desafio:</b> '+esc(t.challenge)+'</span>';
+  if(shown&&t.song){$('#songNow').textContent=t.song;$('#songNow').className=''}else{$('#songNow').textContent='Ainda não escolhida';$('#songNow').className='dim'}
+  $('#scoreBtn').disabled=!scoring&&!shown;
   $('#skip').disabled=!t;
   const up=S.queue.slice(S.current+1,S.current+5);
-  $('#next').innerHTML=up.length?up.map((x,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(label(x))}</b>${x.song?`<em>${esc(x.song)}</em>`:''}</span></li>`).join(''):'<li class="dim">—</li>';
+  $('#next').innerHTML=up.length?up.map((x,i)=>`<li><span class="n">${i+1}</span><span><b>${x.revealed||x.by!=='draw'||!S.cfg.wheel?esc(label(x)):'🎡 Sorteio'}</b>${x.song?`<em>${esc(x.song)}</em>`:''}</span></li>`).join(''):'<li class="dim">—</li>';
+  tvRender();
 
   $('#chips').innerHTML=S.singers.length?S.singers.map((n,i)=>`<span class="chip">${esc(n)}<button data-rm="${i}" aria-label="Remover ${esc(n)}">✕</button></span>`).join(''):'<span class="dim small">Nenhum nome ainda.</span>';
-  $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
-  $('#round').disabled=!S.singers.length;
-  $$('.sw').forEach(b=>b.setAttribute('aria-checked',!!S.cfg[b.dataset.c]));
-  $('#queueCard').hidden=!S.queue.length;
-  $('#queue').innerHTML=S.queue.map((x,i)=>`<div class="q ${i===S.current?'cur':''}"><span class="n">${i+1}</span><span class="who"><b>${esc(label(x))}</b><em>${x.song?'🎵 '+esc(x.song):'Sem música ainda'}</em></span>${x.score!=null?`<span class="sc">${x.score}</span>`:`<button data-pick="${i}">${x.song?'Trocar':'Escolher música'}</button>`}</div>`).join('');
+  $('#selChips').innerHTML=S.singers.length?S.singers.map(n=>`<button class="chip pickable ${sel.includes(n)?'sel':''}" data-sel="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="dim small">Adicione nomes primeiro.</span>';
+  $('#addQ').disabled=!sel.length;
+  $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.draw));
+  $('#draw').disabled=!S.singers.length;
+  $$('.sw[data-c]').forEach(b=>b.setAttribute('aria-checked',!!S.cfg[b.dataset.c]));
+  $('#shareSw').setAttribute('aria-checked',!!S.share);$('#shareBox').hidden=!S.share;
+  const pend=S.queue.slice(S.current);
+  $('#queueCard').hidden=!pend.length;
+  $('#queue').innerHTML=pend.map((x,k)=>{const i=S.current+k;const icon=x.by==='guest'?'📱 ':x.by==='draw'?'🎡 ':'';const hide=x.by==='draw'&&!x.revealed&&S.cfg.wheel;
+    return `<div class="q ${k===0?'cur':''}"><span class="n">${k===0?'▶':k}</span><span class="who"><b>${icon}${hide?'Sorteio (a roleta revela)':esc(label(x))}</b><em>${x.song?'🎵 '+esc(x.song):'Sem música ainda'}</em></span><span class="tools"><button data-pick="${i}">${x.song?'Trocar':'Música'}</button>${k>1?`<button data-up="${i}" aria-label="Subir">↑</button>`:''}${k>0?`<button data-del="${i}" aria-label="Tirar da fila">✕</button>`:''}</span></div>`}).join('');
 
-  const med=['1','2','3'],cols=['var(--gold)','var(--silver)','var(--bronze)'];
-  $('#rank').innerHTML=r.length?r.map((x,i)=>`<div class="rk"><span class="m" style="${i<3?`background:${cols[i]};color:#0e0f1c`:''}">${i+1}</span><span class="who"><b>${esc(x.name)}</b><div class="small dim">${x.count===1?'1 apresentação':x.count+' apresentações'} · melhor ${x.best}</div></span><span class="pts">${x.total}<small>pts</small></span></div>`).join(''):'<p class="dim">Ninguém cantou ainda.</p>';
-  $('#podBtn').disabled=!r.length;
+  const cols=['var(--gold)','var(--silver)','var(--bronze)'];
+  $('#rank').innerHTML=r.length?r.map((x,i)=>`<div class="rk"><span class="m" style="${i<3?`background:${cols[i]};color:#0e0f1c`:''}">${i+1}</span><span class="who"><b>${esc(x.name)}</b><div class="small dim">${x.count===1?'1 vez':x.count+' vezes'} · média ${Math.round(x.total/x.count)} · melhor ${x.best}</div></span><span class="pts">${x.total}<small>pts</small></span></div>`).join(''):'<p class="dim">Ninguém cantou ainda.</p>';
+  $('#podBtn').disabled=!r.length;$('#endNight').disabled=!r.length;
   $('#hist').innerHTML=S.history.length?S.history.map(x=>`<div class="q"><span class="who"><b>${esc(label(x))}</b>${x.song?`<em>${esc(x.song)}</em>`:''}<em>Canto ${x.base??x.score}${x.clap?` · aplausos +${x.clap}`:''}${x.chOk?' · desafio +10':''}</em></span><span class="sc">${x.score}</span></div>`).join(''):'<p class="dim">—</p>';
+  publishState();
 }
 
-/* ---------- partida ---------- */
+/* ---------- festa ---------- */
+let sel=[];
 $('#addForm').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim();if(n&&!S.singers.includes(n)){S.singers.push(n);save();render()}$('#name').value='';$('#name').focus()};
-$('#chips').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.singers.splice(+b.dataset.rm,1);save();render()};
-$('#seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=b.dataset.m;save();render()};
-$$('.sw').forEach(b=>b.onclick=()=>{S.cfg[b.dataset.c]=!S.cfg[b.dataset.c];save();render()});
-$('#round').onclick=()=>{
-  ac();
-  let pool=shuffle(S.singers);const turns=[];
-  if(S.mode==='solo')pool.forEach(n=>turns.push([n]));
-  else if(S.mode==='pairs'){while(pool.length>=2)turns.push(pool.splice(0,2));if(pool.length){if(turns.length)turns[turns.length-1].push(pool[0]);else turns.push([pool[0]])}}
-  else while(pool.length)turns.push(pool.length>=2&&Math.random()<.5?pool.splice(0,2):pool.splice(0,1));
-  S.queue.push(...turns.map(names=>({names,song:'',vid:'',score:null,revealed:false,challenge:''})));
-  S.podDone=false;save();render();
-  const b=$('#round');b.textContent='Rodada na fila ✓';setTimeout(()=>b.textContent='Sortear rodada',1500);
+$('#chips').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const n=S.singers[+b.dataset.rm];S.singers.splice(+b.dataset.rm,1);sel=sel.filter(x=>x!==n);save();render()};
+$('#selChips').onclick=e=>{const b=e.target.closest('[data-sel]');if(!b)return;const n=b.dataset.sel;sel=sel.includes(n)?sel.filter(x=>x!==n):sel.length<3?[...sel,n]:sel;render()};
+$('#addQ').onclick=()=>{if(sel.length)openPickNew([...sel])};
+$('#seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.draw=b.dataset.m;save();render()};
+$$('.sw[data-c]').forEach(b=>b.onclick=()=>{S.cfg[b.dataset.c]=!S.cfg[b.dataset.c];save();render()});
+function counts(){const c={};S.singers.forEach(n=>c[n]=0);for(const t of S.history)t.names.forEach(n=>{if(n in c)c[n]++});for(const t of S.queue.slice(S.current))t.names.forEach(n=>{if(n in c)c[n]++});return c}
+function fairPick(k){const c=counts();return shuffle(S.singers).sort((a,b)=>c[a]-c[b]).slice(0,k)}
+function addTurn(names,extra){S.queue.push({id:uid(),names,song:'',vid:'',score:null,revealed:false,challenge:'',by:'host',...extra});save();render()}
+function drawOne(){
+  if(!S.singers.length)return;
+  const k=S.draw==='solo'||S.singers.length<2?1:S.draw==='duo'?2:(Math.random()<.5?1:2);
+  addTurn(fairPick(k),{by:'draw'});
+}
+$('#draw').onclick=()=>{ac();drawOne();const b=$('#draw');b.textContent='Na fila ✓';setTimeout(()=>b.textContent='Sortear e pôr na fila',1300)};
+$('#drawNow').onclick=()=>{ac();drawOne();nextTurn()};
+$('#queue').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pick)openPick(+b.dataset.pick);
+  else if(b.dataset.up){const i=+b.dataset.up;[S.queue[i-1],S.queue[i]]=[S.queue[i],S.queue[i-1]];save();render()}
+  else if(b.dataset.del){S.queue.splice(+b.dataset.del,1);save();render()}
 };
-let armNew=false;
-function newMatch(){S.queue=[];S.current=0;S.history=[];S.podDone=false;save();render()}
-$('#newMatch').onclick=()=>{
-  const b=$('#newMatch');
-  if(!armNew){armNew=true;b.textContent='Toque de novo para zerar';b.style.color='var(--acc)';setTimeout(()=>{armNew=false;b.textContent='Nova partida';b.style.color=''},3500);return}
-  armNew=false;b.textContent='Nova partida';b.style.color='';newMatch();
-};
-$('#queue').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)openPick(+b.dataset.pick)};
+function newNight(){S.queue=[];S.current=0;S.history=[];save();render()}
+
+/* ---------- convidados (ntfy.sh) ---------- */
+const NTFY='https://ntfy.sh/';
+let es=null,pubT=0,lastPub='';
+const guestUrl=()=>location.origin+location.pathname+'?pedir='+S.room;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3800)}
+function startRoom(){
+  if(es){es.close();es=null}
+  if(!S.share)return;
+  if(!S.room){S.room='kk-'+uid()+uid();save()}
+  $('#shareUrl').textContent=guestUrl();
+  const q=$('#qr');q.innerHTML='';
+  try{new QRCode(q,{text:guestUrl(),width:200,height:200,colorDark:'#0e0f1c',colorLight:'#ffffff'})}catch(e){q.innerHTML='<div class="small" style="color:#0e0f1c;padding:20px">QR indisponível — use o link</div>'}
+  try{
+    es=new EventSource(NTFY+S.room+'/sse?since=12h');
+    es.onopen=()=>{$('#shareMsg').textContent='Recebendo pedidos ✓';$('#shareMsg').style.color='var(--mint)'};
+    es.onerror=()=>{$('#shareMsg').textContent='Reconectando…';$('#shareMsg').style.color='var(--dim)'};
+    es.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(err){}};
+  }catch(e){$('#shareMsg').textContent='Não consegui conectar.'}
+  lastPub='';publishState();
+}
+async function onMsg(m){
+  if(m.event!=='message'||!m.message)return;
+  let d;try{d=JSON.parse(m.message)}catch(e){return}
+  if(d.t!=='req'||!d.id||S.seen.includes(d.id))return;
+  S.seen.push(d.id);if(S.seen.length>300)S.seen=S.seen.slice(-300);
+  const names=(Array.isArray(d.names)?d.names:[]).map(x=>String(x).trim().slice(0,30)).filter(Boolean).slice(0,3);
+  if(!names.length)return;
+  names.forEach(n=>{if(!S.singers.includes(n))S.singers.push(n)});
+  const song=String(d.song||'').trim().slice(0,90);
+  const item={id:uid(),names,song,vid:ytId(d.link||'')||'',score:null,revealed:true,challenge:'',by:'guest'};
+  S.queue.push(item);save();render();if(cur()===item)nextTurn();
+  sparkle();toast('📱 '+names.join(' & ')+' pediu '+(song?'“'+song+'”':'uma música'));
+  if(!item.vid&&song&&ytKey){try{const r=await ytSearch(song+' karaoke');if(r[0]){item.vid=r[0].id;save();render();if(cur()===item)syncVideo()}}catch(e){}}
+}
+function publishState(){
+  if(!S.share||!S.room||GUEST)return;
+  clearTimeout(pubT);
+  pubT=setTimeout(()=>{
+    const t=cur(),shown=t&&(t.revealed||!S.cfg.wheel);
+    const st={t:'state',now:shown?label(t):(t?'Sorteio na roleta…':''),song:shown?t.song:'',next:S.queue.slice(S.current+1,S.current+11).map(x=>({w:x.by==='draw'&&!x.revealed&&S.cfg.wheel?'🎡 Sorteio':label(x),s:x.song||''}))};
+    const body=JSON.stringify(st);if(body===lastPub)return;lastPub=body;
+    fetch(NTFY+S.room,{method:'POST',body}).catch(()=>{});
+  },1500);
+}
+$('#shareSw').onclick=()=>{S.share=!S.share;save();render();startRoom()};
+$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(guestUrl());toast('Link copiado ✓')}catch(e){toast('Toque e segure o link para copiar')}};
+$('#newRoom').onclick=()=>{S.room='';S.seen=[];save();startRoom();toast('Link novo gerado. O antigo parou de funcionar.')};
 
 /* ---------- youtube ---------- */
 let ytKey='';try{ytKey=localStorage.getItem('ytkey')||''}catch(e){}
@@ -501,15 +644,21 @@ $('#backRes').onclick=()=>{$('#results').hidden=!$('#results').hidden};
 $('#playUrl').onclick=()=>{const id=ytId($('#url').value);if(id)setCurSong({id,title:cur()?.song||'Vídeo do YouTube'});else{$('#url').value='';$('#url').placeholder='Esse link não parece do YouTube'}};
 $('#paste').onclick=async()=>{try{$('#url').value=(await navigator.clipboard.readText()).trim();$('#playUrl').click()}catch(e){$('#url').focus()}};
 
-/* escolher música antes */
-let pickIdx=-1;
-function openPick(i){pickIdx=i;const t=S.queue[i];$('#pickT').textContent='Música para '+label(t);$('#pickQ').value='';$('#pickUrl').value='';$('#pickList').innerHTML='<div class="msg">Busque pelo nome da música.</div>';$('#pickO').hidden=false}
-function pickDone(x){const t=S.queue[pickIdx];if(!t)return;t.song=cleanTitle(x.title);t.vid=x.id;save();$('#pickO').hidden=true;if(pickIdx===S.current&&(t.revealed||!S.cfg.wheel))loadVideo(x.id);render()}
+/* escolher música (antes ou nova entrada) */
+let pickIdx=-1,pickNew=null;
+function resetPick(title){$('#pickT').textContent=title;$('#pickQ').value='';$('#pickUrl').value='';$('#pickList').innerHTML='<div class="msg">Busque pelo nome da música.</div>';$('#pickSkip').hidden=!pickNew;$('#pickO').hidden=false}
+function openPick(i){pickIdx=i;pickNew=null;const t=S.queue[i];resetPick('Música para '+(t.by==='draw'&&!t.revealed&&S.cfg.wheel?'o sorteio':label(t)))}
+function openPickNew(names){pickNew=names;pickIdx=-1;resetPick('Música para '+names.join(' & '))}
+function pickDone(x){
+  if(pickNew){addTurn(pickNew,x?{song:cleanTitle(x.title),vid:x.id,revealed:true}:{revealed:true});sel=[];pickNew=null;$('#pickO').hidden=true;render();toast('Na fila ✓');if(S.queue.length-1===S.current)nextTurn();return}
+  const t=S.queue[pickIdx];if(!t||!x)return;t.song=cleanTitle(x.title);t.vid=x.id;save();$('#pickO').hidden=true;
+  if(pickIdx===S.current&&(t.revealed||!S.cfg.wheel))loadVideo(x.id);render();
+}
 $('#pickForm').onsubmit=e=>{e.preventDefault();$('#pickQ').blur();const v=$('#pickQ').value.trim();if(v)searchInto(v,$('#pickList'),pickDone)};
 $('#pickUse').onclick=()=>{const id=ytId($('#pickUrl').value);if(id)pickDone({id,title:'Vídeo do YouTube'});else{$('#pickUrl').value='';$('#pickUrl').placeholder='Esse link não parece do YouTube'}};
 $('#pickPaste').onclick=async()=>{try{$('#pickUrl').value=(await navigator.clipboard.readText()).trim()}catch(e){$('#pickUrl').focus()}};
-$('#pickX').onclick=()=>{$('#pickO').hidden=true};
-
+$('#pickSkip').onclick=()=>pickDone(null);
+$('#pickX').onclick=()=>{$('#pickO').hidden=true;pickNew=null};
 /* ---------- roleta ---------- */
 const WCOL=['#ff5c8a','#5ee6c9','#f5c66b','#b9a8ff','#ff9a7a','#7cc8ff'];
 let wNames=[],wRot=0;
@@ -544,7 +693,7 @@ function spinTo(name){
     requestAnimationFrame(step);
   });
 }
-function assignChallenge(t){if(t.revealed||!S.cfg.ch||t.challenge)return;if(Math.random()<.4)t.challenge=rnd(t.names.length>1&&Math.random()<.4?CH_DUO:CHALLENGES)}
+function assignChallenge(t){if(t.chDone||!S.cfg.ch||t.challenge)return;t.chDone=true;if(Math.random()<.4)t.challenge=rnd(t.names.length>1&&Math.random()<.4?CH_DUO:CHALLENGES)}
 function openWheel(){
   const t=cur();if(!t)return;
   assignChallenge(t);save();
@@ -569,8 +718,8 @@ $('#wGo').onclick=()=>{const t=cur();if(t){t.revealed=true;save()}$('#wheelO').h
 $('#spinNow').onclick=()=>{ac();openWheel()};
 function nextTurn(){
   const t=cur();
-  if(!t){if(over()&&!S.podDone&&ranking().length){S.podDone=true;save();showPodium()}render();return}
-  if(t.revealed){render();syncVideo();return}
+  if(!t){render();return}
+  if(t.revealed){if(!t.chDone){assignChallenge(t);save();if(t.challenge){sparkle();toast('⚡ Desafio surpresa para '+label(t)+'!')}}render();syncVideo();return}
   if(S.cfg.wheel){openWheel()}else{assignChallenge(t);t.revealed=true;save();render();syncVideo()}
 }
 
@@ -667,17 +816,80 @@ function showScore(t,leader){
 $('#sNext').onclick=()=>{$('#scoreO').hidden=true;nextTurn()};
 
 /* ---------- pódio ---------- */
-function showPodium(){
+function showPodium(final){
   const r=ranking();if(!r.length)return;
+  $('#podSub').textContent=final?'Fim da noite':'Até agora';$('#podNew').hidden=!final;
   const order=[[r[1],'p2','2'],[r[0],'p1','1'],[r[2],'p3','3']];
-  $('#podium').innerHTML=order.map(([x,c,n],k)=>x?`<div class="step ${c}" style="animation-delay:${[.5,1.1,0][k]}s">${c==='p1'?'<div class="crown pop" style="animation-delay:1.8s">👑</div>':''}<div class="nm fade" style="animation-delay:${[.9,1.6,.4][k]}s">${esc(x.name)}</div><div class="pt fade" style="animation-delay:${[.9,1.6,.4][k]}s">${x.total} pts</div><div class="block" style="animation-delay:${[.5,1.1,0][k]}s">${n}</div></div>`:'<div class="step"></div>').join('');
+  $('#podium').innerHTML=order.map(([x,c,n],k)=>x?`<div class="step ${c}">${c==='p1'?'<div class="crown pop" style="animation-delay:1.8s">👑</div>':''}<div class="nm fade" style="animation-delay:${[.9,1.6,.4][k]}s">${esc(x.name)}</div><div class="pt fade" style="animation-delay:${[.9,1.6,.4][k]}s">${x.total} pts</div><div class="block" style="animation-delay:${[.5,1.1,0][k]}s">${n}</div></div>`:'<div class="step"></div>').join('');
   $('#podO').hidden=false;
   drumroll(1.6);setTimeout(()=>{fanfare();applause(4.5,1.3);confetti(140)},1700);
 }
-$('#podBtn').onclick=()=>{ac();showPodium()};
-$('#podNow').onclick=()=>{ac();showPodium()};
+$('#podBtn').onclick=()=>{ac();showPodium(false)};
+$('#endNight').onclick=()=>{ac();showPodium(true)};
 $('#podClose').onclick=()=>{$('#podO').hidden=true};
-$('#podNew').onclick=()=>{$('#podO').hidden=true;newMatch();tab('people')};
+$('#podNew').onclick=()=>{$('#podO').hidden=true;newNight();tab('people')};
+/* ---------- modo TV ---------- */
+let idleT=0;
+function wake(){$('#tvCtl').classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>$('#tvCtl').classList.add('idle'),4000)}
+function setTv(on){
+  document.body.classList.toggle('tv',on);$('#tvCtl').hidden=!on;
+  if(on){wake();try{document.documentElement.requestFullscreen?.()}catch(e){};toast('Espelhe o iPad na TV pela Central de Controle › Espelhar Tela')}
+  else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+  render();
+}
+$('#tvBtn').onclick=()=>setTv(true);
+$('#tvExit').onclick=()=>setTv(false);
+addEventListener('pointerdown',()=>{if(document.body.classList.contains('tv'))wake()},true);
+$('#tvScore').onclick=()=>$('#scoreBtn').click();
+$('#tvSpin').onclick=()=>{if(!$('#spinNow').hidden)$('#spinNow').click();else $('#drawNow').click()};
+let tvQrRoom='';
+function tvRender(){
+  if(!document.body.classList.contains('tv'))return;
+  const t=cur(),shown=t&&(t.revealed||!S.cfg.wheel);
+  $('#tvNow').textContent=shown?label(t):(t?'Quem será? 🎡':'Fila vazia');
+  $('#tvSong').textContent=shown&&t.song?t.song:'';
+  $('#tvCh').hidden=!(shown&&t.challenge);if(shown&&t.challenge)$('#tvCh').innerHTML='⚡ <span>'+esc(t.challenge)+'</span>';
+  const up=S.queue.slice(S.current+1,S.current+3);
+  $('#tvNext').innerHTML=up.length?up.map(x=>`<div>${x.by==='draw'&&!x.revealed&&S.cfg.wheel?'🎡 Sorteio':esc(label(x))}</div>`).join(''):'<div class="dim">—</div>';
+  $('#tvScore').textContent=scoring?'Terminar':'Pontuar';$('#tvScore').disabled=$('#scoreBtn').disabled;
+  $('#tvSpin').hidden=$('#spinNow').hidden&&$('#drawNow').hidden;
+  $('#tvQrBox').hidden=!(S.share&&S.room);
+  if(S.share&&S.room&&tvQrRoom!==S.room){tvQrRoom=S.room;$('#tvQr').innerHTML='';try{new QRCode($('#tvQr'),{text:guestUrl(),width:92,height:92,colorDark:'#0e0f1c',colorLight:'#ffffff'})}catch(e){}}
+}
+
+/* ---------- página do convidado ---------- */
+function guestMode(room){
+  $('#app').hidden=true;$('#guest').hidden=false;document.body.style.overflow='auto';
+  try{$('#gName').value=localStorage.getItem('kname')||''}catch(e){}
+  $('#gForm').onsubmit=async e=>{
+    e.preventDefault();
+    const name=$('#gName').value.trim(),partner=$('#gPartner').value.trim(),song=$('#gSong').value.trim(),link=$('#gLink').value.trim();
+    if(!name||!song)return;
+    try{localStorage.setItem('kname',name)}catch(e){}
+    const b=$('#gSend');b.disabled=true;$('#gMsg').textContent='Enviando…';$('#gMsg').style.color='';
+    try{
+      const r=await fetch(NTFY+room,{method:'POST',body:JSON.stringify({t:'req',id:uid(),names:[name,partner].filter(Boolean),song,link})});
+      if(!r.ok)throw new Error(r.status);
+      $('#gMsg').textContent='Pedido enviado! Fique de olho na fila 🎤';$('#gMsg').style.color='var(--mint)';
+      $('#gSong').value='';$('#gLink').value='';$('#gPartner').value='';
+    }catch(err){$('#gMsg').textContent='Não foi. Confira a internet e tente de novo.';$('#gMsg').style.color='var(--acc)'}
+    setTimeout(()=>b.disabled=false,2500);
+  };
+  let lastT=0;
+  try{
+    const ev=new EventSource(NTFY+room+'/sse?since=12h');
+    ev.onmessage=e=>{
+      try{
+        const m=JSON.parse(e.data);if(m.event!=='message')return;
+        const d=JSON.parse(m.message);if(d.t!=='state'||m.time<lastT)return;lastT=m.time;
+        $('#gNow').textContent=d.now||'Ninguém agora';$('#gNow').className=d.now?'':'dim';
+        const nx=Array.isArray(d.next)?d.next:[];
+        $('#gList').innerHTML=nx.length?nx.map((x,i)=>`<li><span class="n">${i+1}</span><span><b>${esc(x.w)}</b>${x.s?`<em>${esc(x.s)}</em>`:''}</span></li>`).join(''):'<li class="dim">Fila livre. Peça a sua!</li>';
+      }catch(err){}
+    };
+  }catch(e){}
+  setTimeout(()=>{if(!lastT)$('#gList').innerHTML='<li class="dim">A fila aparece aqui quando o palco atualizar.</li>'},6000);
+}
 
 function confetti(n){
   const cols=['#ff5c8a','#5ee6c9','#f5c66b','#ffffff','#b9a8ff'];
@@ -685,7 +897,7 @@ function confetti(n){
 }
 addEventListener('resize',()=>{if(!$('#wheelO').hidden)drawWheel()});
 
-render();syncVideo();
+if(GUEST)guestMode(GUEST);else{render();syncVideo();startRoom()}
 }
 </script>
 </body>
