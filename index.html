@@ -460,7 +460,7 @@ body.tv #empty .dim{display:none}
 </section>
 <div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v3.7 · 19/12 14:40</div>
+<div id="ver">v3.8 · 19/12 14:50</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -593,11 +593,11 @@ header{gap:10px}
 .gameSw button{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:18px;padding:0 16px;min-height:48px;font:700 20px Fredoka,Nunito,sans-serif;color:var(--dim);box-shadow:none}
 .gameSw button i{font-style:normal;font-size:22px}
 .gameSw button.on{background:linear-gradient(135deg,var(--acc),var(--orange));color:#fff;border-color:transparent;box-shadow:0 4px 0 #a8124f}
-#mimica{position:fixed;top:0;left:0;right:0;bottom:-80px;z-index:60;display:flex;flex-direction:column;background:#5b21b6}
+#mimica{position:fixed;top:0;left:0;right:0;bottom:-80px;padding-bottom:80px;z-index:60;display:flex;flex-direction:column;background:linear-gradient(135deg,#5b21b6,#db2777 50%,#f97316)}
 #mimica .mimBar{display:flex;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(22,10,54,.92)}
 #mimica .gameSw{flex:none}
 #mimica .gameSw button{min-height:42px;font-size:17px}
-#mimFrame{flex:1;width:100%;border:0;display:block;background:#5b21b6}
+#mimFrame{flex:1;min-height:0;width:100%;border:0;display:block;background:#5b21b6}
 @media (max-width:700px){.gameSw button{padding:0 10px;font-size:16px}}
 #shout{position:fixed;inset:0;z-index:85;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(26,10,60,.55),rgba(26,10,60,0) 70%);animation:shFade 2.8s ease forwards}
 #shout .shBox{text-align:center;animation:shPop 2.8s cubic-bezier(.2,1.5,.4,1) forwards}
@@ -749,6 +749,35 @@ input[type=text]::placeholder{color:#a78bba}
 .pts{display:inline-block;background:var(--acc);color:var(--dark);font-weight:900;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:16px}
 .stepper button.inf{width:auto;padding:0 14px;font-size:15px}
 .stepper button.inf.on{background:var(--acc);box-shadow:0 4px 0 var(--accd)}
+/* ===== cabe na tela do iPad, sem rolar, durante o jogo ===== */
+html,body{height:100%}
+#pass,#word,#play,#guess,#result,#end{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px 18px 16px;gap:10px}
+.center{min-height:0;gap:clamp(8px,1.8vh,16px)}
+.ringwrap{width:min(62vw,280px,30vh)}
+.timer{font-size:clamp(44px,min(17vw,11vh),120px)}
+.name{font-size:clamp(34px,min(11vw,9vh),96px)}
+.who{font-size:clamp(17px,2.6vh,22px)}
+.btn.huge{padding:clamp(12px,2.3vh,24px);font-size:clamp(19px,3vh,27px)}
+.btn.big{padding:clamp(11px,2vh,20px);font-size:clamp(17px,2.6vh,22px)}
+.actions{gap:clamp(8px,1.6vh,14px)}
+.wordcard{padding:clamp(16px,3.6vh,38px) 22px}
+.wordcard .w{font-size:clamp(32px,min(10vw,9vh),86px);margin-top:clamp(8px,1.6vh,16px)}
+.hidden-card{padding:clamp(12px,2.4vh,26px) 20px;font-size:clamp(16px,2.4vh,20px)}
+.warn{padding:10px 16px;font-size:clamp(14px,2.2vh,17px)}
+.score{overflow:auto;max-height:28vh;flex:none}
+.srow{padding:clamp(6px,1.2vh,12px) 16px;font-size:clamp(16px,2.4vh,19px)}
+#end .score{max-height:42vh}
+.guessers{overflow:auto;max-height:48vh}
+.list{overflow:auto;max-height:18vh}
+.result-word{font-size:clamp(28px,min(8vw,7vh),60px)}
+.trophy{font-size:clamp(56px,11vh,96px)}
+/* janela de confirmação própria (sem aviso do navegador) */
+#askBox{position:fixed;inset:0;z-index:80;background:rgba(20,6,45,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#askBox.on{display:flex;animation:pop .25s ease}
+#askBox .card{background:#fff;color:var(--dark);border-radius:26px;padding:24px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+#askBox p{font-size:20px;font-weight:900;margin:0 0 18px}
+#askBox .row{justify-content:center}
+#askBox .btn{flex:1}
 </style>
 </head>
 <body>
@@ -900,6 +929,7 @@ input[type=text]::placeholder{color:#a78bba}
   </div>
 </section>
 
+<div id="askBox"><div class="card"><p id="askTxt"></p><div class="row"><button class="btn ghost" id="askNo" style="color:var(--dark);border-color:#d8c6ec">Cancelar</button><button class="btn acc" id="askYes">Sim</button></div></div></div>
 <script>
 /* =================== BANCO DE PALAVRAS =================== */
 const THEMES = [
@@ -985,6 +1015,7 @@ function shakeScreen(){const s=document.querySelector('.screen.on');if(!s)return
 const TEAM_COLORS=['#ff4d6d','#4dabff','#22c55e','#ffcc33','#b77bff','#ff8a3d'];
 let audioCtx=null;
 function beep(freq=880,dur=.15,times=1){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<times;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='square';g.gain.value=.15;o.connect(g);g.connect(audioCtx.destination);const t=audioCtx.currentTime+i*(dur+.08);o.start(t);o.stop(t+dur)}}catch(e){}}
+function askConfirm(msg,yes,yesLabel){const b=$('askBox');$('askTxt').textContent=msg;$('askYes').textContent=yesLabel||'Sim';b.classList.add('on');$('askYes').onclick=()=>{b.classList.remove('on');yes()};$('askNo').onclick=()=>b.classList.remove('on')}
 function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let wakeLock=null;
 async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -1217,8 +1248,8 @@ function endTurn(reason){
   show('result');
 }
 $('nextBtn').onclick=()=>nextTurn();
-$('resEnd').onclick=()=>{if(confirm('Encerrar o jogo e ver o placar final?'))endGame()};
-$('endEarly').onclick=()=>{if(confirm('Encerrar o jogo e ver o placar final?'))endGame()};
+$('resEnd').onclick=()=>askConfirm('Encerrar o jogo e ver o placar final?',endGame,'Encerrar');
+$('endEarly').onclick=()=>askConfirm('Encerrar o jogo e ver o placar final?',endGame,'Encerrar');
 
 function ranking(){
   return (G.mode==='team'?G.teams.map(t=>({name:t.name,score:t.score,color:t.color})):G.players.map(p=>({name:p.name,score:p.score}))).sort((a,b)=>b.score-a.score);
@@ -1236,7 +1267,7 @@ function endGame(){
 }
 $('again').onclick=()=>$('startBtn').click();
 $('toSetup').onclick=()=>{G=null;renderSetup();show('setup')};
-function goHome(){if(G&&!confirm('Voltar para o início? A partida atual será perdida.'))return;stopTimer();G=null;T=null;renderSetup();show('setup')}
+function goHome(){const go=()=>{stopTimer();G=null;T=null;renderSetup();show('setup')};if(G){const wasPaused=T&&T.paused;if(T)pauseTimer();askConfirm('Voltar para o início? A partida atual será perdida.',go,'Voltar ao início');$('askNo').onclick=()=>{$('askBox').classList.remove('on');if(T&&!wasPaused)resumeTimer()};return}go()}
 document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=goHome);
 
 renderSetup();
@@ -1330,7 +1361,7 @@ function firstRun(){if(S.game==='mimica')openGame('mimica');if(!S.seenHelp2){S.s
 function openGame(g){
   if(g==='mimica'){
     const f=$('#mimFrame');
-    if(!f.dataset.loaded){f.srcdoc=document.getElementById('mimicaSrc').textContent.replace(/<\\\/script/gi,'</'+'script').replace('</head>','<style>.screen{padding-bottom:108px!important}</style></head>');f.dataset.loaded='1'}
+    if(!f.dataset.loaded){f.srcdoc=document.getElementById('mimicaSrc').textContent.replace(/<\\\/script/gi,'</'+'script');f.dataset.loaded='1'}
     $('#mimica').hidden=false;
   }else $('#mimica').hidden=true;
   S.game=g;save();
