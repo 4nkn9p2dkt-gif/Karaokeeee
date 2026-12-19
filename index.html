@@ -227,9 +227,9 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
       </div>
       <div class="card col">
         <h2 style="margin-bottom:4px">Busca do YouTube</h2>
-        <p class="small dim" style="margin:0">Cole a chave da YouTube Data API para buscar dentro do app. Fica salva só neste iPad.</p>
+        <p class="small dim" style="margin:0">A busca já vem com uma chave incluída. Só cole outra aqui se quiser trocar.</p>
         <form id="keyForm" class="row">
-          <input id="key" type="text" placeholder="Chave (começa com AIza)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input id="key" type="text" placeholder="Opcional: outra chave (começa com AIza)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="mint">Salvar</button>
         </form>
         <div class="small" id="keyMsg"></div>
@@ -458,7 +458,7 @@ body.tv #empty .dim{display:none}
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
 <div id="toast"></div>
-<div id="ver">v3.1 · 19/12 14:12</div>
+<div id="ver">v3.2 · 19/12 14:15</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -1402,11 +1402,12 @@ function newNight(){S.queue=[];S.current=0;S.history=[];save();render()}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3800)}
 
 /* ---------- youtube ---------- */
-let ytKey='';try{ytKey=localStorage.getItem('ytkey')||''}catch(e){}
-$('#key').value=ytKey;$('#keyMsg').textContent=ytKey?'Chave salva ✓':'';
+const DEFAULT_KEY='AIzaSyDg5L-v9hz7ogTux6h4IXVOpApe01p5KIs';
+let ytKey=DEFAULT_KEY;try{ytKey=localStorage.getItem('ytkey')||DEFAULT_KEY}catch(e){}
+$('#key').value=ytKey===DEFAULT_KEY?'':ytKey;$('#keyMsg').textContent=ytKey===DEFAULT_KEY?'Usando a chave que já vem no app ✓':'Usando a sua chave ✓';
 $('#keyForm').onsubmit=async e=>{
-  e.preventDefault();ytKey=$('#key').value.trim();try{localStorage.setItem('ytkey',ytKey)}catch(e){}
-  const m=$('#keyMsg');if(!ytKey){m.textContent='Chave removida.';return}
+  e.preventDefault();const v=$('#key').value.trim();ytKey=v||DEFAULT_KEY;try{v?localStorage.setItem('ytkey',v):localStorage.removeItem('ytkey')}catch(e){}
+  const m=$('#keyMsg');if(!v){m.textContent='Usando a chave que já vem no app ✓';m.style.color='';return}
   m.textContent='Testando…';m.style.color='';
   try{await ytSearch('teste');m.textContent='Chave funcionando ✓';m.style.color='var(--mint)'}catch(err){m.textContent='Não funcionou: '+err.message;m.style.color='var(--acc)'}
 };
