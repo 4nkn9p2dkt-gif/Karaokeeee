@@ -492,7 +492,7 @@ let loadedVid='';
 function loadVideo(id){
   if(!id)return;loadedVid=id;
   $('#player').querySelector('iframe')?.remove();$('#empty').hidden=true;$('#results').hidden=true;
-  $('#player').insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de karaokê"></iframe>`);
+  $('#player').insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de karaokê"></iframe>`);
 }
 function syncVideo(){const t=cur();if(t&&t.vid&&(t.revealed||!S.cfg.wheel)&&t.vid!==loadedVid)loadVideo(t.vid)}
 function setCurSong(x){const t=cur();if(t){t.song=cleanTitle(x.title);t.vid=x.id;save()}loadVideo(x.id);render()}
