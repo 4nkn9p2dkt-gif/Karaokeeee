@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mimicantô">
-<meta name="theme-color" content="#0e0f1c">
+<meta name="theme-color" content="#1a1248">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <title>Mimicantô</title>
@@ -20,7 +20,7 @@
 html{height:100%;background:#1c0d4a}
 body{height:100%;height:100dvh;min-height:100%}
 @supports (-webkit-touch-callout:none){body{min-height:-webkit-fill-available}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;position:relative}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:visible;position:relative}
 body::before,body::after{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.16;pointer-events:none;z-index:0}
 body::before{background:var(--acc);top:-35vmax;left:-20vmax;animation:drift 18s ease-in-out infinite alternate}
 body::after{background:var(--mint);bottom:-40vmax;right:-25vmax;animation:drift 22s ease-in-out infinite alternate-reverse}
@@ -45,7 +45,7 @@ input::placeholder{color:var(--dim)}
 <div id="bgfx" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><span style="left:6%;animation-duration:26s;animation-delay:-3s;font-size:26px">🎤</span><span style="left:18%;animation-duration:32s;animation-delay:-12s;font-size:22px">🎶</span><span style="left:30%;animation-duration:24s;animation-delay:-6s;font-size:18px">⭐</span><span style="left:44%;animation-duration:28s;animation-delay:-18s;font-size:20px">✨</span><span style="left:58%;animation-duration:30s;animation-delay:-9s;font-size:24px">🎵</span><span style="left:70%;animation-duration:34s;animation-delay:-20s;font-size:26px">💃</span><span style="left:82%;animation-duration:27s;animation-delay:-14s;font-size:20px">🌟</span><span style="left:92%;animation-duration:31s;animation-delay:-4s;font-size:24px">🎸</span><span style="left:38%;animation-duration:36s;animation-delay:-25s;font-size:28px">🪩</span><span style="left:64%;animation-duration:29s;animation-delay:-2s;font-size:24px">🕺</span></div>
 <style>
-#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:14px;padding:14px 20px 10px;flex-wrap:wrap}
 .logo{font:700 26px/1 Outfit,sans-serif;letter-spacing:-.5px;flex:1;display:flex;align-items:center;gap:10px}
 .logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 16px var(--acc);animation:pulse 2s ease-in-out infinite}
@@ -459,14 +459,15 @@ body.tv #empty .dim{display:none}
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
 <div id="toast"></div>
-<div id="ver">v3.3 · 19/12 14:20</div>
+<div id="ver">v3.5 · 19/12 14:30</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
 <style id="fun">
 :root{--bg:#160a36;--card:#22114c;--card2:#2e1962;--line:rgba(255,255,255,.12);--ink:#fff8ec;--dim:rgba(255,248,236,.62);--acc:#ff3d8b;--mint:#2ee6d6;--gold:#ffd23f;--lime:#b6f23e;--orange:#ff8a3d;--r:26px}
 body{font-family:Nunito,system-ui,sans-serif;background:transparent}
-html{background:#1d1458;min-height:100%}
+html{background:#1a1248;min-height:100%}
+#bgfx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(25vh + 140px);background:linear-gradient(to bottom,rgba(26,18,72,0),#1a1248 calc(100% - 25vh))}
 #bgfx{position:fixed;left:-5vw;right:-5vw;top:-10vh;bottom:-25vh;z-index:-1;pointer-events:none;background:linear-gradient(125deg,#2b0b5f,#5a1170,#7a1458,#1c2a80,#0d5a66,#3b0f6e,#2b0b5f);background-size:400% 400%;animation:bgshift 45s ease-in-out infinite}
 @keyframes bgshift{0%{background-position:0% 30%}50%{background-position:100% 70%}100%{background-position:0% 30%}}
 body::before{opacity:.18;background:var(--acc)}body::after{opacity:.16;background:var(--mint)}
