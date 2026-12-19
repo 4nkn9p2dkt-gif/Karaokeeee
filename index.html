@@ -17,7 +17,9 @@
 <style>
 :root{--bg:#0e0f1c;--card:#171929;--card2:#1f2236;--line:rgba(255,255,255,.08);--ink:#f6f4fb;--dim:rgba(246,244,251,.56);--acc:#ff5c8a;--mint:#5ee6c9;--gold:#f5c66b;--silver:#cfd3e0;--bronze:#e39a6a;--r:20px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%;background:#1c0d4a}
+body{height:100%;height:100dvh;min-height:100%}
+@supports (-webkit-touch-callout:none){body{min-height:-webkit-fill-available}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;position:relative}
 body::before,body::after{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.16;pointer-events:none;z-index:0}
 body::before{background:var(--acc);top:-35vmax;left:-20vmax;animation:drift 18s ease-in-out infinite alternate}
@@ -456,13 +458,14 @@ body.tv #empty .dim{display:none}
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
 <div id="toast"></div>
-<div id="ver">v3.0 · 19/12 14:08</div>
+<div id="ver">v3.1 · 19/12 14:12</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
 <style id="fun">
 :root{--bg:#160a36;--card:#22114c;--card2:#2e1962;--line:rgba(255,255,255,.12);--ink:#fff8ec;--dim:rgba(255,248,236,.62);--acc:#ff3d8b;--mint:#2ee6d6;--gold:#ffd23f;--lime:#b6f23e;--orange:#ff8a3d;--r:26px}
-body{font-family:Nunito,system-ui,sans-serif;background:linear-gradient(125deg,#2b0b5f,#5a1170,#7a1458,#1c2a80,#0d5a66,#3b0f6e,#2b0b5f);background-size:400% 400%;animation:bgshift 45s ease-in-out infinite}
+body{font-family:Nunito,system-ui,sans-serif;background:transparent}
+html{background:linear-gradient(125deg,#2b0b5f,#5a1170,#7a1458,#1c2a80,#0d5a66,#3b0f6e,#2b0b5f) #1c0d4a;background-size:400% 400%;animation:bgshift 45s ease-in-out infinite;min-height:100%}
 @keyframes bgshift{0%{background-position:0% 30%}50%{background-position:100% 70%}100%{background-position:0% 30%}}
 body::before{opacity:.18;background:var(--acc)}body::after{opacity:.16;background:var(--mint)}
 .logo,h2,h3,#now,#songNow,.big,#sTotal,#sTitle,#clapNum,.block,.step .nm,.rk .pts,.rk .who b,.q .sc,.q .n,#next .n,nav button,button,#tvNow,#tvSong,.chcard p,.chcard b,#gNow,.lbl,.rk .m,#hub{font-family:Fredoka,Nunito,sans-serif!important}
@@ -592,7 +595,7 @@ header{gap:10px}
 #mimica .gameSw button{min-height:42px;font-size:17px}
 #mimFrame{flex:1;width:100%;border:0;display:block;background:#5b21b6}
 @media (max-width:700px){.gameSw button{padding:0 10px;font-size:16px}}
-@media (prefers-reduced-motion:reduce){#fx{display:none}.mainBtn{animation:none}body{animation:none}}
+@media (prefers-reduced-motion:reduce){#fx{display:none}.mainBtn{animation:none}html{animation:none}}
 </style>
 <script type="text/plain" id="mimicaSrc"><!DOCTYPE html>
 <html lang="pt-BR">
