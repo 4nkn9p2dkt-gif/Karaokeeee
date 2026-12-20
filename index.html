@@ -275,7 +275,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
 .fade{animation:fade .5s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}}
 /* roleta */
-#wheelBox{position:relative;width:min(64vmin,480px);aspect-ratio:1;margin:14px auto 0}
+#wheelBox{position:relative;width:min(70vmin,560px);aspect-ratio:1;margin:14px auto 0}
 #wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
 #pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--ink);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));z-index:2}
 #hub{position:absolute;inset:42%;border-radius:50%;background:var(--bg);border:3px solid var(--ink);display:grid;place-items:center;font:700 13px Outfit,sans-serif}
@@ -487,9 +487,19 @@ body.tv #empty .dim{display:none}
   <div class="setSec"><h3>🔊 Som</h3>
     <div class="tog"><span>Sons de festa<small>Aplausos, fanfarra, bipes do tempo e efeitos de todos os jogos</small></span><button class="sw" data-c="sound" role="switch"></button></div></div>
   <div class="setSec"><h3>🔑 Chave do YouTube</h3>
-    <p class="small dim" style="margin:0">Usada para buscar músicas no Karaokê, no Termina a letra e no Adivinha a música. Fica salva só neste aparelho.</p>
+    <p class="small dim" style="margin:0"><b>Pra que serve:</b> permite buscar e tocar músicas do YouTube dentro do Karaokê. Sem a chave, o karaokê funciona colando o link do vídeo. Os outros jogos não precisam dela. A chave é gratuita e fica salva só neste aparelho.</p>
     <form id="keyForm" class="row" style="margin-top:8px"><input id="key" type="text" placeholder="Chave do YouTube (começa com AIza)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="mint">Salvar</button></form>
-    <div class="small" id="keyMsg"></div></div>
+    <div class="small" id="keyMsg"></div>
+    <details class="keyHow"><summary>📋 Como conseguir a chave (uns 3 minutos)</summary>
+      <ol>
+        <li>Abra o <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> e entre com sua conta Google.</li>
+        <li>No topo, crie um <b>projeto novo</b> (qualquer nome, ex.: “Resenha”).</li>
+        <li>Abra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> e toque em <b>Ativar</b>.</li>
+        <li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a> › <b>Criar credenciais</b> › <b>Chave de API</b>.</li>
+        <li>Copie a chave (começa com <b>AIza</b>), cole no campo acima e toque em <b>Salvar</b>.</li>
+      </ol>
+      <p class="small dim">É grátis: dá umas 100 buscas por dia e a contagem zera de madrugada. Não pede cartão de crédito.</p>
+    </details></div>
 </div></div>
 <div class="mo" id="oAbout" hidden><div class="moBox aboutBox">
   <div class="moHead"><h2></h2><button class="ghost" data-close>Fechar</button></div>
@@ -502,7 +512,7 @@ body.tv #empty .dim{display:none}
 </div></div>
 <div class="mo" id="oRules" hidden><div class="moBox">
   <div class="moHead"><h2 id="rulesT"></h2><button class="ghost" data-close>Fechar</button></div>
-  <ol class="rules" id="rulesL"></ol>
+  <ol class="rules" id="rulesL"></ol><div id="rulesEx"></div>
 </div></div>
 
 <div id="shout" hidden aria-live="polite"><div id="shBeams"><i></i><i></i><i></i><b></b><b></b></div><div class="shBox"><div class="sh0">🎤</div><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div><div class="sh3" id="sh3"></div></div><div id="shStars"></div><div class="shTap">toque para fechar</div></div>
@@ -515,7 +525,7 @@ body.tv #empty .dim{display:none}
   </div>
 </div>
 <div id="toast"></div>
-<div id="ver">v6.8 · 20/12 15:45</div>
+<div id="ver">v7.1 · 20/12 16:20</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -1015,6 +1025,18 @@ body[data-ui=videoke] #clapNum,body[data-ui=videoke] .bigScore,body[data-ui=vide
 .abReset{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .danger2{color:#ff8a8a!important;border-color:rgba(255,120,120,.45)!important}
 .abHint{margin:10px 0 0;font-size:12px;color:var(--dim)}
+
+.keyHow{margin-top:12px;border:2px solid var(--line);border-radius:16px;padding:10px 14px;background:rgba(255,255,255,.04)}
+.keyHow summary{cursor:pointer;font-weight:700;list-style:none}.keyHow summary::-webkit-details-marker{display:none}
+.keyHow summary::after{content:" ▾";color:var(--dim)}.keyHow[open] summary::after{content:" ▴"}
+.keyHow ol{margin:10px 0 6px;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.4}
+.keyHow a{color:var(--gold);font-weight:700}
+
+.exH{margin:16px 0 10px;font:700 18px Fredoka,sans-serif}
+.exWrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.tabuCard.mini{width:170px;flex:none;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.tabuCard.mini .tw{font-size:26px;padding:10px}.tabuCard.mini .tf{padding:8px 12px 10px;gap:0}.tabuCard.mini .tf span{font-size:15px;padding:2px 0}.tabuCard.mini .tf small{font-size:10px}
+.exSteps{flex:1;min-width:240px;margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px;line-height:1.4}
 /* ===== Neon Night (refeito: várias cores de neon) ===== */
 body[data-ui=neon]{--base:#0b0320;--bg:#0b0320;--card:#170a35;--card2:#241050;--ink:#fff;--dim:rgba(235,225,255,.68);--acc:#ff2bd6;--accD:#86087a;--mint:#18f0ff;--mintD:#067c86;--gold:#fff23d;--orange:#ff8a1f;--lime:#7dff3a;--line:rgba(190,160,255,.28);--ov1:rgba(40,10,90,.95);--ov2:rgba(8,2,22,.97);--glow:rgba(24,240,255,.35)}
 body[data-ui=neon] #bgfx{background:radial-gradient(40vmax 30vmax at 12% 18%,rgba(255,43,214,.55),transparent 60%),radial-gradient(38vmax 32vmax at 88% 22%,rgba(24,240,255,.45),transparent 60%),radial-gradient(42vmax 30vmax at 75% 88%,rgba(125,255,58,.32),transparent 60%),radial-gradient(36vmax 28vmax at 18% 85%,rgba(255,138,31,.42),transparent 60%),radial-gradient(30vmax 24vmax at 50% 50%,rgba(140,60,255,.45),transparent 65%),#0b0320;background-size:100% 100%;animation:neonDrift 18s ease-in-out infinite alternate}
@@ -1456,8 +1478,10 @@ function drawWheel(){
     x.fillStyle=WCOL[i%WCOL.length];if(n%WCOL.length===1&&i===n-1&&n>1)x.fillStyle=WCOL[2];x.fill();
     x.strokeStyle='rgba(14,15,28,.35)';x.lineWidth=2*dpr;x.stroke();
     x.save();x.translate(R,R);x.rotate(a+seg/2);x.textAlign='right';x.textBaseline='middle';x.fillStyle='#0e0f1c';
-    const fs=Math.max(11,Math.min(30,R*.9/Math.max(4,n)*1.6))*1;x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`;
-    let nm=wNames[i];if(nm.length>14)nm=nm.slice(0,13)+'…';x.fillText(nm,R-22*dpr,0);x.restore();
+    let nm=wNames[i];if(nm.length>16)nm=nm.slice(0,15)+'…';
+    const maxW=R*.74,maxH=Math.min(R*.2,2*R*.62*Math.sin(seg/2)*.78);let fs=maxH;
+    x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`;const mw=x.measureText(nm).width;if(mw>maxW){fs=Math.max(12*dpr,fs*maxW/mw);x.font=`700 ${fs}px Fredoka, Nunito, sans-serif`}
+    x.lineJoin='round';x.lineWidth=Math.max(3*dpr,fs*.16);x.strokeStyle='rgba(255,255,255,.85)';x.strokeText(nm,R-18*dpr,0);x.fillText(nm,R-18*dpr,0);x.restore();
   }
 }
 function spinTo(name){
@@ -2632,8 +2656,15 @@ const GAMES=[
   opts:[{k:'time',type:'seg',label:'⏱️ Tempo',ch:[[45,'45 s'],[60,'60 s'],[90,'90 s']],def:60},
         {k:'rounds',type:'seg',label:'🔁 Rodadas',ch:[[1,'1'],[2,'2'],[3,'3'],[0,'∞']],def:2},
         {k:'cats',type:'multi',label:'🗂️ Categorias',items:()=>QUEM_CATS.map(c=>[c,c]),def:QUEM_CATS,min:1,all:true}]},
- {id:'tabu',short:'Explique sem as proibidas',emoji:'🚫',name:'Proibidão',tag:'Explique a palavra sem falar as 5 proibidas',meta:['equipes','60 s'],col:'#e5383b',modes:['team'],min:4,
-  rules:['Uma pessoa explica a palavra para a própria equipe, sem dizer nenhuma das 5 palavras proibidas (nem pedaços delas).','Não vale gesto nem som de imitação: só falar.','A outra equipe fiscaliza a tela: falou proibida, toque em 🚫.','Acerto +1. Proibida −1 (se ligado). A vez é da equipe até o tempo acabar.'],
+ {id:'tabu',example:`<div class="exWrap"><div class="tabuCard mini"><div class="tw">praia</div><div class="tf"><small>Não pode falar:</small><span>areia</span><span>mar</span><span>sol</span><span>verão</span><span>biquíni</span></div></div>
+<ol class="exSteps">
+<li><b>É a vez da Ana</b>, da Equipe Vermelha. Ela segura o iPad e só ela e a Equipe Azul veem a carta.</li>
+<li>Ana explica: <i>“Lugar onde a gente vai nas férias, estica a canga e toma água de coco”</i>.</li>
+<li>A Equipe Vermelha grita <b>“Praia!”</b> → toque em <b>✅ Acertou</b> (+1) e já vem a próxima carta.</li>
+<li>Se a Ana tivesse dito <b>“mar”</b>, a Equipe Azul toca em <b>🚫 Falou proibida</b> (−1).</li>
+<li>Carta difícil? <b>⏭ Pular</b>. Quando o tempo acaba, a vez passa pra Equipe Azul.</li>
+</ol></div>`,short:'Explique sem as proibidas',emoji:'🚫',name:'Proibidão',tag:'Explique a palavra sem falar as 5 proibidas',meta:['equipes','60 s'],col:'#e5383b',modes:['team'],min:4,
+  rules:['Na vez da sua equipe, uma pessoa pega o iPad e vê uma carta: a palavra de cima é a que a equipe tem que adivinhar.','Ela explica falando, sem dizer a palavra nem as 5 proibidas embaixo dela. Gesto e som de imitação não valem.','A outra equipe fica do lado, olhando a tela: se ouvir uma proibida, toca em 🚫.','Cada acerto vale +1 e já vem outra carta. Quando o tempo acaba, a vez passa pra outra equipe.'],
   opts:[{k:'time',type:'seg',label:'⏱️ Tempo',ch:[[60,'60 s'],[90,'90 s'],[120,'2 min']],def:60},
         {k:'rounds',type:'seg',label:'🔁 Rodadas',ch:[[1,'1'],[2,'2'],[3,'3'],[0,'∞']],def:2},
         {k:'skips',type:'seg',label:'⏭️ Pulos por vez',ch:[[0,'0'],[1,'1'],[3,'3'],[99,'À vontade']],def:3},
@@ -2726,7 +2757,7 @@ function setupScreen(){
     </div>
     <div class="card"><h2>⚙️ Como vai ser</h2>${opts||'<p class="dim">Sem ajustes: é só jogar!</p>'}${extra}</div>
    </div>
-   <div class="card rulesCard"><h2>📖 Como jogar</h2><ol class="rules">${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol></div>
+   <div class="card rulesCard"><h2>📖 Como jogar</h2><ol class="rules">${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>${g.example?`<h3 class="exH">👀 Exemplo de uma vez</h3>${g.example}`:''}</div>
    ${needKey}<div class="err" id="setErr"></div>
    <button class="pri startBtn" data-act="start">${g.id==='karaoke'?'🎤 Abrir o palco':'▶ Começar o jogo'}</button>
   </div>`);
@@ -3201,7 +3232,7 @@ $('#homeNight').onclick=()=>{renderNoite();openMo('oNoite')};
 $('#nReset').onclick=()=>askReset('🔄','Zerar o placar da noite?','Os pontos da noite somem. A galera e os ajustes ficam.','Sim, zerar',()=>{NOITE={pts:{},log:[]};LS.set('noite',NOITE);renderNoite();renderHome()});
 $('#hSet').onclick=()=>{applyUi();openMo('oSet')};
 $('#hAbout').onclick=()=>{$('#aboutVer').textContent=($('#ver')||{}).textContent||'';openMo('oAbout')};
-function showRules(gid){const g=GBY[gid];$('#rulesT').textContent=g.emoji+' '+g.name;$('#rulesL').innerHTML=g.rules.map(r=>`<li>${r}</li>`).join('');openMo('oRules')}
+function showRules(gid){const g=GBY[gid];$('#rulesT').textContent=g.emoji+' '+g.name;$('#rulesL').innerHTML=g.rules.map(r=>`<li>${r}</li>`).join('');$('#rulesEx').innerHTML=g.example?`<h3 class="exH">👀 Exemplo de uma vez</h3>${g.example}`:'';openMo('oRules')}
 $('#gmRules').onclick=()=>P.g&&showRules(P.g.id);
 $('#gmSnd').onclick=()=>{S.cfg.sound=!S.cfg.sound;save();render();sndIcons()};
 function sndIcons(){$('#gmSnd').textContent=S.cfg.sound?'🔊':'🔇'}
