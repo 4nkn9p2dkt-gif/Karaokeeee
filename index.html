@@ -39,10 +39,12 @@ input::placeholder{color:var(--dim)}
 .dim{color:var(--dim)}.small{font-size:14px}
 .o{font-family:Outfit,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wheelO.noWheel #wheelBox{display:none}
+#wNames span{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 </head>
 <body>
-<div id="bgfx" aria-hidden="true"></div>
+<div id="bgfx" aria-hidden="true"></div><div id="thDeco" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><span style="left:6%;animation-duration:26s;animation-delay:-3s;font-size:26px">🎤</span><span style="left:18%;animation-duration:32s;animation-delay:-12s;font-size:22px">🎶</span><span style="left:30%;animation-duration:24s;animation-delay:-6s;font-size:18px">⭐</span><span style="left:44%;animation-duration:28s;animation-delay:-18s;font-size:20px">✨</span><span style="left:58%;animation-duration:30s;animation-delay:-9s;font-size:24px">🎵</span><span style="left:70%;animation-duration:34s;animation-delay:-20s;font-size:26px">💃</span><span style="left:82%;animation-duration:27s;animation-delay:-14s;font-size:20px">🌟</span><span style="left:92%;animation-duration:31s;animation-delay:-4s;font-size:24px">🎸</span><span style="left:38%;animation-duration:36s;animation-delay:-25s;font-size:28px">🪩</span><span style="left:64%;animation-duration:29s;animation-delay:-2s;font-size:24px">🕺</span></div>
 <style>
 #app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -217,9 +219,11 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
       <div id="queue"></div>
     </div>
     <details class="card settings">
-      <summary><h2 style="display:inline">⚙️ Ajustes</h2> <span class="small dim">roleta, desafios, temas, sons e chave do YouTube</span></summary>
+      <summary><h2 style="display:inline">⚙️ Ajustes</h2> <span class="small dim">visual, roleta, desafios, temas, sons e chave do YouTube</span></summary>
     <div class="two">
       <div class="card">
+        <h2>🎨 Visual</h2>
+        <div class="uiPick" id="uiPick"></div>
         <h2>⚙️ Diversão</h2>
         <div class="tog"><span>Roleta animada<small>Revela quem canta em cada vez</small></span><button class="sw" data-c="wheel" role="switch"></button></div>
         <div class="tog"><span>Temas na roleta<small>Às vezes sai um tema (sertanejo, anos 80…). Cantou no tema? +5 pts</small></span><button class="sw" data-c="theme" role="switch"></button></div>
@@ -229,9 +233,9 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
       </div>
       <div class="card col">
         <h2 style="margin-bottom:4px">Busca do YouTube</h2>
-        <p class="small dim" style="margin:0">A busca já vem com uma chave incluída. Só cole outra aqui se quiser trocar.</p>
+        <p class="small dim" style="margin:0">Cole aqui a sua chave para buscar músicas dentro do app. Ela fica salva só neste aparelho.</p>
         <form id="keyForm" class="row">
-          <input id="key" type="text" placeholder="Opcional: outra chave (começa com AIza)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input id="key" type="text" placeholder="Chave do YouTube (começa com AIza)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <button class="mint">Salvar</button>
         </form>
         <div class="small" id="keyMsg"></div>
@@ -461,7 +465,7 @@ body.tv #empty .dim{display:none}
 </section>
 <div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v4.6 · 20/12 00:35</div>
+<div id="ver">v4.8 · 20/12 12:30</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -611,6 +615,70 @@ header{gap:10px}
 .ov{bottom:-80px;padding-bottom:104px}
 @media (prefers-reduced-motion:reduce){#fx{display:none}.mainBtn{animation:none}#bgfx{animation:none}}
 </style>
+<style id="uiThemes">
+/* ---------- temas de visual do karaokê ---------- */
+#thDeco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;display:none}
+body[data-ui] #thDeco{display:block}
+body[data-ui] #bgfx::after{background:linear-gradient(to bottom,transparent,var(--base) calc(100% - 25vh))}
+body[data-ui] .pri{box-shadow:0 5px 0 var(--accD),0 10px 24px rgba(0,0,0,.3)}
+body[data-ui] .pri:active{box-shadow:0 2px 0 var(--accD)}
+body[data-ui] .gameSw button.on{box-shadow:0 4px 0 var(--accD)}
+body[data-ui] .mint{box-shadow:0 5px 0 var(--mintD)}
+body[data-ui] .mint:active{box-shadow:0 2px 0 var(--mintD)}
+body[data-ui] .seg button[aria-pressed=true]{box-shadow:0 3px 0 var(--mintD)}
+body[data-ui] .ov{background:radial-gradient(circle at 50% 30%,var(--ov1),var(--ov2))}
+body[data-ui] #tvBar{background:var(--base)}
+body[data-ui] #player{box-shadow:0 0 0 4px var(--card2),0 0 40px var(--glow)}
+body[data-ui] .hint{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border-color:var(--gold)}
+
+/* Anos 80 Retrô */
+body[data-ui=retro]{--base:#120428;--bg:#120428;--card:#1d0a3f;--card2:#2b1259;--ink:#fdf2ff;--dim:rgba(253,242,255,.62);--acc:#ff2a6d;--accD:#9c0d3c;--mint:#05d9e8;--mintD:#03808a;--gold:#f9e900;--orange:#ff6c11;--lime:#05d9e8;--ov1:rgba(60,10,90,.94);--ov2:rgba(10,2,26,.96);--glow:rgba(5,217,232,.35)}
+body[data-ui=retro] #bgfx{background:linear-gradient(180deg,#0b0221 0%,#2a0845 38%,#6a0572 58%,#ff2a6d 78%,#ff9a3c 100%);background-size:100% 100%;animation:none}
+body[data-ui=retro] #thDeco::before{content:"";position:absolute;left:50%;bottom:22vh;width:46vmin;height:46vmin;transform:translateX(-50%);border-radius:50%;background:repeating-linear-gradient(180deg,#ffd319 0 9%,#ff6c11 9% 12%,transparent 12% 13%) ,linear-gradient(180deg,#ffd319,#ff2a6d);background-blend-mode:normal;-webkit-mask:linear-gradient(180deg,#000 55%,transparent 56%,transparent 58%,#000 58%,#000 66%,transparent 66%,transparent 69%,#000 69%,#000 76%,transparent 76%,transparent 80%,#000 80%,#000 86%,transparent 86%);mask:linear-gradient(180deg,#000 55%,transparent 56%,transparent 58%,#000 58%,#000 66%,transparent 66%,transparent 69%,#000 69%,#000 76%,transparent 76%,transparent 80%,#000 80%,#000 86%,transparent 86%);opacity:.55;filter:drop-shadow(0 0 40px #ff2a6d)}
+body[data-ui=retro] #thDeco::after{content:"";position:absolute;left:-50%;right:-50%;bottom:0;height:42vh;background:linear-gradient(transparent 0 92%,rgba(5,217,232,.7) 92%) 0 0/100% 46px,linear-gradient(90deg,transparent 0 96%,rgba(5,217,232,.7) 96%) 0 0/70px 100%;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;opacity:.35;animation:retroGrid 2.4s linear infinite;-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%)}
+@keyframes retroGrid{to{background-position:0 46px,0 0}}
+
+/* Disco Dourado */
+body[data-ui=disco]{--base:#0b0905;--bg:#0b0905;--card:#17130b;--card2:#241d10;--ink:#fff7e6;--dim:rgba(255,247,230,.6);--acc:#c9962b;--accD:#6e4f0f;--mint:#f3e2b8;--mintD:#8f7a45;--gold:#ffd86b;--orange:#e8b04a;--lime:#ffd86b;--ov1:rgba(40,30,10,.94);--ov2:rgba(6,5,2,.97);--glow:rgba(255,216,107,.3)}
+body[data-ui=disco] #bgfx{background:linear-gradient(125deg,#050403,#2a1f08,#5c4410,#140f06,#3d2c0b,#050403);background-size:400% 400%}
+body[data-ui=disco] #thDeco{background:radial-gradient(circle,rgba(255,230,160,.9) 0 1.5px,transparent 2.5px) 0 0/90px 90px,radial-gradient(circle,rgba(255,255,255,.8) 0 1px,transparent 2px) 45px 30px/130px 110px;animation:discoTw 3s ease-in-out infinite alternate}
+body[data-ui=disco] #thDeco::before{content:"";position:absolute;top:-10vmin;left:50%;width:26vmin;height:26vmin;transform:translateX(-50%);border-radius:50%;background:conic-gradient(from 0deg,#fff6d5,#8a6a20,#fff,#b48a2c,#fff6d5,#6b5016,#fff,#c9a24a,#fff6d5) ,#c9a24a;-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%);mask:radial-gradient(circle,#000 69%,transparent 70%);opacity:.5;animation:discoSpin 8s linear infinite;filter:drop-shadow(0 0 30px rgba(255,216,107,.6))}
+@keyframes discoTw{from{opacity:.35;background-position:0 0,45px 30px}to{opacity:.8;background-position:20px 10px,25px 50px}}
+@keyframes discoSpin{to{transform:translateX(-50%) rotate(360deg)}}
+body[data-ui=disco] .pri{color:#1a1205}
+body[data-ui=disco] .gameSw button.on{color:#1a1205}
+
+/* Natal */
+body[data-ui=natal]{--base:#081a12;--bg:#081a12;--card:#0f2a1e;--card2:#173b2b;--ink:#fffaf0;--dim:rgba(255,250,240,.62);--acc:#e03131;--accD:#8f1414;--mint:#7ee2a8;--mintD:#2b8a57;--gold:#ffd166;--orange:#f08c2e;--lime:#7ee2a8;--ov1:rgba(16,60,40,.94);--ov2:rgba(4,14,9,.97);--glow:rgba(224,49,49,.3)}
+body[data-ui=natal] #bgfx{background:linear-gradient(125deg,#062a1d,#0b4a33,#5c0f17,#0d3b2a,#7a1520,#062a1d);background-size:400% 400%}
+body[data-ui=natal] #thDeco{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/80px 80px,radial-gradient(circle,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px) 40px 20px/120px 120px,radial-gradient(circle,rgba(255,255,255,.6) 0 3px,transparent 4px) 20px 60px/170px 170px;animation:snow 14s linear infinite;opacity:.75}
+@keyframes snow{to{background-position:30px 640px,-40px 600px,20px 680px}}
+body[data-ui=natal] #thDeco::after{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(circle at 50% 100%,#ffd166 0 5px,transparent 6px) 0 0/48px 22px,radial-gradient(circle at 50% 100%,#e03131 0 5px,transparent 6px) 24px 0/48px 22px;animation:bulbs 1.2s steps(1) infinite;opacity:.9}
+
+/* Festa Junina / Boteco */
+body[data-ui=junina]{--base:#241006;--bg:#241006;--card:#36190a;--card2:#4a240f;--ink:#fff6e6;--dim:rgba(255,246,230,.62);--acc:#e8442e;--accD:#8c1f10;--mint:#ffc93c;--mintD:#a87400;--gold:#ffd23f;--orange:#ff8a2b;--lime:#9fe04a;--ov1:rgba(80,30,10,.94);--ov2:rgba(20,8,3,.97);--glow:rgba(255,138,43,.35)}
+body[data-ui=junina] #bgfx{background:linear-gradient(125deg,#3d1606,#8a2e0a,#c25e10,#6e1a0a,#a34210,#3d1606);background-size:400% 400%}
+body[data-ui=junina] #thDeco::before,body[data-ui=junina] #thDeco::after{content:"";position:absolute;left:0;right:0;height:40px;background:conic-gradient(from 333deg at 50% 100%,#e8442e 0 54deg,transparent 0) 0px 0/160px 40px repeat-x,conic-gradient(from 333deg at 50% 100%,#ffd23f 0 54deg,transparent 0) 40px 0/160px 40px repeat-x,conic-gradient(from 333deg at 50% 100%,#3fa7ff 0 54deg,transparent 0) 80px 0/160px 40px repeat-x,conic-gradient(from 333deg at 50% 100%,#4cc26a 0 54deg,transparent 0) 120px 0/160px 40px repeat-x;opacity:.9}
+body[data-ui=junina] #thDeco::before{top:calc(env(safe-area-inset-top) + 70px);animation:flagSway 3s ease-in-out infinite alternate}
+body[data-ui=junina] #thDeco::after{top:46%;opacity:.12}
+@keyframes flagSway{to{transform:translateX(6px) skewX(3deg)}}
+body[data-ui=junina] .mint{color:#3a1a00}
+
+/* Praia Tropical */
+body[data-ui=praia]{--base:#04394a;--bg:#04394a;--card:#0a4d5f;--card2:#0f6278;--ink:#fffdf7;--dim:rgba(255,253,247,.7);--acc:#ff6b5b;--accD:#b63a2e;--mint:#3ff0cf;--mintD:#0e9480;--gold:#ffd166;--orange:#ff9f5a;--lime:#a8f06a;--ov1:rgba(5,80,100,.94);--ov2:rgba(2,30,40,.97);--glow:rgba(63,240,207,.35)}
+body[data-ui=praia] #bgfx{background:linear-gradient(125deg,#0096b4,#00699a,#00a596,#ff8a70,#06587a,#0096b4);background-size:400% 400%}
+body[data-ui=praia] #thDeco::before{content:"";position:absolute;top:-14vmin;right:-8vmin;width:48vmin;height:48vmin;border-radius:50%;background:radial-gradient(circle,#fff6c2 0 30%,rgba(255,209,102,.6) 45%,transparent 70%);opacity:.7}
+body[data-ui=praia] #thDeco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16vh;background:radial-gradient(60px 26px at 50% 0,transparent 98%,rgba(255,255,255,.14) 100%) 0 0/120px 100% repeat-x,linear-gradient(transparent 20px,rgba(255,255,255,.1) 20px);animation:waves 6s linear infinite}
+@keyframes waves{to{background-position:120px 0,0 0}}
+
+/* seletor */
+.uiPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 14px}
+.uiPick button{min-height:58px;padding:6px 8px;border-radius:16px;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:none;border:2px solid var(--line);background:rgba(255,255,255,.05)}
+.uiPick button i{font-style:normal;font-size:20px}
+.uiPick button.sel{border-color:var(--gold);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){#thDeco,#thDeco::before,#thDeco::after{animation:none!important}}
+</style>
+
 <script type="text/plain" id="mimicaSrc"><!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1303,9 +1371,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- estado ---------- */
-const CFG={wheel:true,ch:true,clap:true,sound:true,theme:true};
+const CFG={wheel:true,ch:true,clap:true,sound:true,theme:true,ui:"neon"};
 let S={singers:[],queue:[],current:0,history:[],hall:[],draw:'any',seenHelp:false,cfg:{...CFG}};
 try{const d=JSON.parse(localStorage.getItem('karaoke')||'null');if(d)S={...S,...d,cfg:{...CFG,...(d.cfg||{})}}}catch(e){}
+if(!S.fixCh1){S.fixCh1=true;S.cfg.ch=true;S.cfg.theme=true;S.sinceCh=S.sinceCh||0;S.sinceTh=S.sinceTh||0}
 const save=()=>{try{localStorage.setItem('karaoke',JSON.stringify(S))}catch(e){}};
 const label=t=>t.names.join(' & ');
 const cur=()=>S.queue[S.current]||null;
@@ -1341,6 +1410,28 @@ function fanfare(){if(!S.cfg.sound)return;const t=ac().currentTime;[523,659,784]
 function tick(){if(!S.cfg.sound)return;const t=ac().currentTime;tone(1900,t,.03,.06,'square')}
 function sparkle(){if(!S.cfg.sound)return;const t=ac().currentTime;[1319,1568,2093,2637].forEach((f,i)=>tone(f,t+i*.07,.3,.07,'sine'))}
 
+
+/* ---------- sons de festa ---------- */
+function synth(f,t,len,vol,type,slide){const a=ac(),o=a.createOscillator(),g=a.createGain(),fl=a.createBiquadFilter();o.type=type||'sawtooth';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+len);fl.type='lowpass';fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(4200,t+.06);fl.frequency.exponentialRampToValueAtTime(1400,t+len);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+len*.7);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(fl);fl.connect(g);g.connect(M);o.start(t);o.stop(t+len+.05)}
+function brass(fs,t,len,vol){fs.forEach(f=>{synth(f,t,len,vol);synth(f*1.006,t,len,vol*.7)})}
+function kick(t,vol){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(vol||.6,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.3);o.connect(g);g.connect(M);o.start(t);o.stop(t+.35)}
+function snare(t,vol){burst(t,vol||.35,1800,.6,.16,'highpass');tone(190,t,.1,(vol||.35)*.4,'triangle')}
+function crash(t,vol){burst(t,vol||.3,6000,.4,1.4,'highpass')}
+function cheer(t,dur,vol){const a=ac(),s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noise();s.loop=true;fl.type='bandpass';fl.frequency.setValueAtTime(700,t);fl.frequency.linearRampToValueAtTime(1500,t+dur*.4);fl.Q.value=.8;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(M);s.start(t);s.stop(t+dur+.1);for(let k=0;k<6;k++){const w=t+.2+Math.random()*dur*.6;const f=600+Math.random()*500;const o=a.createOscillator(),gg=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f,w);o.frequency.exponentialRampToValueAtTime(f*1.6,w+.25);o.frequency.exponentialRampToValueAtTime(f*1.1,w+.5);gg.gain.setValueAtTime(0.0001,w);gg.gain.exponentialRampToValueAtTime(vol*.25,w+.05);gg.gain.exponentialRampToValueAtTime(0.0001,w+.5);o.connect(gg);gg.connect(M);o.start(w);o.stop(w+.55)}}
+function airhorn(t,len){[233,235,349.5].forEach((f,i)=>synth(f,t,len,.12,'sawtooth',1.03));[233,235].forEach(f=>synth(f,t+len+.08,len*.6,.12,'sawtooth',1.03))}
+/* começa a cantar: virada de bateria + metais subindo + galera */
+function sndStart(){if(!S.cfg.sound)return;const t=ac().currentTime+.02;
+  [0,.12,.24,.30,.36,.42].forEach((d,i)=>snare(t+d,.18+i*.04));
+  kick(t+.5,.7);crash(t+.5,.32);brass([392,494,587],t+.5,.18,.06);brass([440,554,659],t+.68,.18,.06);brass([523,659,784,1047],t+.86,.75,.07);
+  cheer(t+.45,2.2,.22);applause(2.2,.7)}
+/* acabou a música: "ta-dááá" + aplausos */
+function sndEnd(){if(!S.cfg.sound)return;const t=ac().currentTime+.02;
+  kick(t,.6);brass([523,659,784],t,.16,.07);kick(t+.2,.6);brass([698,880,1047],t+.2,1.1,.08);crash(t+.2,.35);[1568,2093,2637].forEach((f,i)=>tone(f,t+.3+i*.06,.4,.05,'sine'));
+  applause(2.4,1);cheer(t+.1,2.2,.2)}
+/* antes da galera gritar: 3-2-1 com bumbo, rufar e buzina */
+function sndCount(n){if(!S.cfg.sound)return;const t=ac().currentTime+.01;kick(t,.75);const f={3:523,2:659,1:784}[n]||880;brass([f,f*1.5],t,.28,.07)}
+function sndRoll(dur){if(!S.cfg.sound)return;const a=ac(),t0=a.currentTime;for(let x=0;x<dur;x+=.04)burst(t0+x,.04+.16*(x/dur),2600,.7,.05,'highpass');synth(110,t0,dur,.05,'sawtooth',4)}
+function sndGo(){if(!S.cfg.sound)return;const t=ac().currentTime+.01;kick(t,.8);crash(t,.4);airhorn(t,.32)}
 /* ---------- abas / render ---------- */
 function tab(v){$$('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));$$('.view').forEach(x=>x.hidden=x.id!==v);render()}
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
@@ -1374,7 +1465,7 @@ function shout(name){
   clearTimeout(o._t);o._t=setTimeout(()=>{o.hidden=true;$('#shStars').innerHTML=''},2900);
 }
 function playVideo(){const f=$('#player iframe');try{f&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}
-$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}playVideo();t.started=true;save();render();shout(label(t))};
+$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}t.started=true;save();render();shout(label(t));sndStart();setTimeout(playVideo,S.cfg.sound?1300:0)};
 function firstRun(){if(S.game==='mimica')openGame('mimica');if(!S.seenHelp2){S.seenHelp2=true;save();$('#helpO').hidden=false}}
 function openGame(g){
   if(g==='mimica'){
@@ -1565,7 +1656,11 @@ function spinTo(name){
     requestAnimationFrame(step);
   });
 }
-function assignChallenge(t){if(t.chDone)return;t.chDone=true;if(S.cfg.theme&&Math.random()<.3){const th=rnd(THEMES);t.theme=th[0];t.themeTag=th[1]}if(!S.cfg.ch||t.challenge)return;if(Math.random()<.4)t.challenge=rnd(t.names.length>1&&Math.random()<.4?CH_DUO:CHALLENGES)}
+function assignChallenge(t){if(t.chDone)return;t.chDone=true;
+  S.sinceTh=S.sinceTh||0;S.sinceCh=S.sinceCh||0;
+  if(S.cfg.theme&&!t.theme){if(S.sinceTh>=2||Math.random()<.35+S.sinceTh*.2){const th=rnd(THEMES);t.theme=th[0];t.themeTag=th[1];S.sinceTh=0}else S.sinceTh++}
+  if(S.cfg.ch&&!t.challenge){if(S.sinceCh>=1||Math.random()<.5){t.challenge=rnd(t.names.length>1&&Math.random()<.4?CH_DUO:CHALLENGES);S.sinceCh=0}else S.sinceCh++}
+}
 function openWheel(){
   const t=cur();if(!t)return;
   assignChallenge(t);save();
@@ -1587,13 +1682,21 @@ $('#wSpin').onclick=async()=>{
   if(t.challenge){await wait(900);sparkle();$('#wCh').insertAdjacentHTML('beforeend',`<div class="chcard pop"><b>⚡ DESAFIO SURPRESA · VALE +10</b><p>${esc(t.challenge)}</p></div>`)}
   $('#wSpin').hidden=true;$('#wGo').hidden=false;
 };
-$('#wGo').onclick=()=>{const t=cur();if(t){t.revealed=true;save()}$('#wheelO').hidden=true;render();syncVideo()};
+$('#wGo').onclick=()=>{$('#wheelO').classList.remove('noWheel');const t=cur();if(t){t.revealed=true;save()}$('#wheelO').hidden=true;render();syncVideo()};
 $('#spinNow').onclick=()=>{ac();openWheel()};
+function announceCh(t){
+  if(!t||(!t.theme&&!t.challenge))return;
+  let html='';
+  if(t.theme)html+=`<div class="chcard pop" style="transform:rotate(-1.5deg)"><b>🎯 TEMA DA VEZ · VALE +5</b><p>${esc(t.theme)}</p></div>`;
+  if(t.challenge)html+=`<div class="chcard pop" style="transform:rotate(1.5deg)"><b>⚡ DESAFIO SURPRESA · VALE +10</b><p>${esc(t.challenge)}</p></div>`;
+  wNames=[...t.names,'🎤'];$('#wTitle').textContent='Agora é a vez de';$('#wNames').innerHTML=`<span class="pop" style="display:inline-block">${esc(label(t))}</span>`;$('#wCh').innerHTML=html;
+  $('#wSpin').hidden=true;$('#wGo').hidden=false;$('#wheelO').hidden=false;$('#wheelO').classList.add('noWheel');sparkle();fanfare();
+}
 function nextTurn(){
   const t=cur();
   if(!t){render();return}
-  if(t.revealed){if(!t.chDone){assignChallenge(t);save();if(t.challenge){sparkle();toast('⚡ Desafio surpresa para '+label(t)+'!')}}render();syncVideo();return}
-  if(S.cfg.wheel){openWheel()}else{assignChallenge(t);t.revealed=true;save();render();syncVideo()}
+  if(t.revealed){if(!t.chDone){assignChallenge(t);save();announceCh(t)}render();syncVideo();return}
+  if(S.cfg.wheel){openWheel()}else{assignChallenge(t);t.revealed=true;save();announceCh(t);render();syncVideo()}
 }
 
 /* ---------- microfone / nota ---------- */
@@ -1607,14 +1710,16 @@ function pauseVideo(){const f=$('#player iframe');try{f&&f.contentWindow.postMes
 async function noisePhase(){
   const o=$('#clapO');o.hidden=false;$('#clapFill').style.width='0';$('#clapTxt').textContent='A nota é da galera!';$('#clapNum').className='';
   pauseVideo();
+  $('#clapNum').textContent='🎉';$('#clapNum').className='pop';sndEnd();await wait(S.cfg.sound?2300:600);
+  $('#clapTxt').textContent='Preparem a garganta…';$('#clapNum').textContent='🥁';sndRoll(1.4);await wait(S.cfg.sound?1500:300);
+  for(const n of [3,2,1]){$('#clapNum').textContent=n;$('#clapNum').className='pop';sndCount(n);await wait(750);$('#clapNum').className=''}
+  $('#clapTxt').textContent='GRITEM! APLAUDAM! 📣';$('#clapNum').textContent='📣';$('#clapNum').className='pop';sndGo();await wait(S.cfg.sound?900:0);
   let stream=null;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){$('#clapTxt').textContent='Sem microfone: os jurados decidem';$('#clapNum').textContent='🎲';await wait(1500);o.hidden=true;return null}
   const src=ac().createMediaStreamSource(stream),an=AC.createAnalyser();an.fftSize=2048;src.connect(an);
   const buf=new Float32Array(an.fftSize);
   const level=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const db=20*Math.log10(Math.max(Math.sqrt(s/buf.length),1e-7));return Math.min(1,Math.max(0,(db+60)/55))};
-  for(const n of [3,2,1]){$('#clapNum').textContent=n;$('#clapNum').className='pop';await wait(750);$('#clapNum').className=''}
-  $('#clapTxt').textContent='GRITEM! APLAUDAM! 📣';
   const got=[];const t0=performance.now();let live=0;
   while(performance.now()-t0<3000){
     const v=level();got.push(v);live=live*.7+v*.3;
@@ -1644,7 +1749,7 @@ async function endTurn(){
   const t=cur();
   let clap=0,base=null;
   $('#scoreBtn').disabled=true;
-  if(S.cfg.clap&&t)base=await noisePhase();
+  if(S.cfg.clap&&t)base=await noisePhase();else if(t){pauseVideo();sndEnd();await wait(S.cfg.sound?1600:0)}
   if(base==null)base=calcBase();
   if(!t){render();return}
   let thOk=false;if(t.theme)thOk=await askChallenge(t.theme,true);
@@ -1862,6 +1967,12 @@ function confetti(n){
 }
 addEventListener('resize',()=>{if(!$('#wheelO').hidden)drawWheel()});
 
+const UI_THEMES=[['neon','🪩','Neon Night','#1a1248'],['retro','🌆','Anos 80 Retrô','#120428'],['disco','✨','Disco Dourado','#0b0905'],['natal','🎄','Natal','#081a12'],['junina','🎪','Festa Junina','#241006'],['praia','🏝️','Praia Tropical','#04394a']];
+function applyUi(){const u=UI_THEMES.find(x=>x[0]===S.cfg.ui)||UI_THEMES[0];if(u[0]==='neon')delete document.body.dataset.ui;else document.body.dataset.ui=u[0];
+  document.documentElement.style.background=u[3];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=u[3];
+  $('#uiPick').innerHTML=UI_THEMES.map(x=>`<button data-u="${x[0]}" class="${x[0]===u[0]?'sel':''}"><i>${x[1]}</i>${x[2]}</button>`).join('')}
+$('#uiPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cfg.ui=b.dataset.u;save();applyUi();sparkle()};
+applyUi();
 render();syncVideo();firstRun();
 }
 </script>
