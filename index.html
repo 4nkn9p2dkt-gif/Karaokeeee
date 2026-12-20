@@ -84,6 +84,7 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 12px}
 .results{position:absolute;inset:0;z-index:2;overflow-y:auto;background:var(--bg);padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-content:start}
 .res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column}
 .res img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.results{grid-auto-rows:max-content}.res{flex-shrink:0}.res img{flex-shrink:0}
 .res span{padding:10px 12px 2px;font-weight:600;font-size:14px;line-height:1.3}
 .res small{padding:0 12px 12px;color:var(--dim);font-weight:400;font-size:12px}
 .msg{grid-column:1/-1;padding:30px;color:var(--dim);text-align:center}
@@ -460,7 +461,7 @@ body.tv #empty .dim{display:none}
 </section>
 <div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
 <div id="toast"></div>
-<div id="ver">v4.4 · 19/12 15:50</div>
+<div id="ver">v4.6 · 20/12 00:35</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -1473,9 +1474,9 @@ function newNight(){S.queue=[];S.current=0;S.history=[];save();render()}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3800)}
 
 /* ---------- youtube ---------- */
-const DEFAULT_KEY='AIzaSyDg5L-v9hz7ogTux6h4IXVOpApe01p5KIs';
+const DEFAULT_KEY='';
 let ytKey=DEFAULT_KEY;try{ytKey=localStorage.getItem('ytkey')||DEFAULT_KEY}catch(e){}
-$('#key').value=ytKey===DEFAULT_KEY?'':ytKey;$('#keyMsg').textContent=ytKey===DEFAULT_KEY?'Usando a chave que já vem no app ✓':'Usando a sua chave ✓';
+$('#key').value=ytKey===DEFAULT_KEY?'':ytKey;$('#keyMsg').textContent=ytKey?'Usando a sua chave ✓':'Sem chave: a busca fica desligada (colar link funciona)';
 $('#keyForm').onsubmit=async e=>{
   e.preventDefault();const v=$('#key').value.trim();ytKey=v||DEFAULT_KEY;try{v?localStorage.setItem('ytkey',v):localStorage.removeItem('ytkey')}catch(e){}
   const m=$('#keyMsg');if(!v){m.textContent='Usando a chave que já vem no app ✓';m.style.color='';return}
@@ -1484,7 +1485,7 @@ $('#keyForm').onsubmit=async e=>{
 };
 const decode=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
 async function ytSearch(q){
-  const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(ytKey);
+  const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=30&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(ytKey);
   const d=await (await fetch(u)).json();
   if(d.error)throw new Error(d.error.message||'erro na busca');
   return(d.items||[]).map(it=>({id:it.id.videoId,title:decode(it.snippet.title),ch:decode(it.snippet.channelTitle),img:it.snippet.thumbnails?.medium?.url||''})).filter(x=>x.id);
@@ -1493,7 +1494,7 @@ function ytId(u){u=String(u).trim();const m=u.match(/(?:youtu\.be\/|v=|\/embed\/
 const cleanTitle=t=>t.replace(/\s*[\(\[][^\)\]]*(karaok|instrumental|vers[aã]o|lyrics|letra)[^\)\]]*[\)\]]/ig,'').replace(/\s*[-|–]\s*(karaok[eê]|instrumental).*$/i,'').trim()||t;
 async function searchInto(raw,box,onPick){
   const q=/karaok/i.test(raw)?raw:raw+' karaoke';
-  if(!ytKey){box.innerHTML=`<div class="msg">Para buscar aqui, cole sua chave do YouTube na aba <b>Partida</b>.<br><br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Abrir esta busca no YouTube</a></div>`;return}
+  if(!ytKey){box.innerHTML=`<div class="msg">Para buscar aqui, cole uma chave do YouTube em <b>Festa › Ajustes</b>. Sem chave, dá pra colar o link do vídeo embaixo do player.<br><br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Abrir esta busca no YouTube</a></div>`;return}
   box.innerHTML='<div class="msg">Buscando…</div>';
   try{
     const res=await ytSearch(q);
