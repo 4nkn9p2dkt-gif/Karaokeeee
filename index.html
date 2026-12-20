@@ -320,7 +320,7 @@ details summary{cursor:pointer;padding:2px 0;color:var(--dim);font-size:14px}
 /* escolher musica */
 #pickBox{width:min(980px,100%);height:min(86vh,760px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:left}
 #pickRes{position:relative;flex:1;border-radius:16px;overflow:hidden;background:var(--bg)}
-.conf{position:fixed;top:-20px;width:9px;height:14px;border-radius:2px;z-index:80;animation:fall linear forwards;pointer-events:none}
+.conf{position:fixed;top:-20px;width:9px;height:14px;border-radius:2px;z-index:90;animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
 </style>
 
@@ -463,9 +463,9 @@ body.tv #empty .dim{display:none}
   <div class="mimBar"><div class="gameSw"><button id="toKaraoke"><i>🎤</i> Karaokê</button><button class="on"><i>🎭</i> Mímica</button></div><button class="mimHelp" id="mimHelpBtn" aria-label="Como usar">❔</button></div>
   <iframe id="mimFrame" title="Jogo de mímica" allow="autoplay; screen-wake-lock"></iframe>
 </section>
-<div id="shout" hidden aria-live="polite"><div class="shBox"><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div></div><div id="shStars"></div></div>
+<div id="shout" hidden aria-live="polite"><div id="shBeams"><i></i><i></i><i></i><b></b><b></b></div><div class="shBox"><div class="sh0">🎤</div><div class="sh1" id="sh1">Solta a voz,</div><div class="sh2" id="sh2"></div><div class="sh3" id="sh3"></div></div><div id="shStars"></div><div class="shTap">toque para fechar</div></div>
 <div id="toast"></div>
-<div id="ver">v4.8 · 20/12 12:30</div>
+<div id="ver">v5.0 · 20/12 12:30</div>
 <div id="tvCtl" hidden><button id="tvSpin" class="pri" hidden>🎡 Roleta</button><button id="tvScore" class="pri">Ver a nota</button><button id="tvExit">Sair da TV</button></div>
 </section>
 
@@ -677,6 +677,31 @@ body[data-ui=praia] #thDeco::after{content:"";position:absolute;left:0;right:0;b
 .uiPick button i{font-style:normal;font-size:20px}
 .uiPick button.sel{border-color:var(--gold);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){#thDeco,#thDeco::before,#thDeco::after{animation:none!important}}
+
+/* ---------- anúncio do cantor (versão palco) ---------- */
+#shout{pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(34,12,64,.9),rgba(4,1,12,.97) 75%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:shFade 5.6s ease forwards;overflow:hidden}
+#shout .shBox{position:relative;z-index:2;animation:shPop 5.6s cubic-bezier(.2,1.5,.4,1) forwards}
+#shout .sh0{font-size:clamp(70px,11vw,130px);line-height:1;display:inline-block;animation:shMic 1s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,210,63,.7))}
+#shout .sh1{font:700 clamp(36px,6vw,68px)/1 Fredoka,sans-serif;color:#fff;letter-spacing:.5px;text-shadow:0 0 24px rgba(255,255,255,.35),0 6px 30px rgba(0,0,0,.6);margin-top:6px}
+#shout .sh2{font:700 clamp(90px,19vw,230px)/1 Fredoka,sans-serif;filter:drop-shadow(0 0 28px rgba(255,61,139,.75)) drop-shadow(0 0 60px rgba(255,210,63,.45));animation:shine 1.4s linear infinite,shBeat .55s ease-in-out infinite alternate}
+#shout .sh3{display:inline-block;margin-top:18px;padding:10px 26px;border-radius:999px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);font:600 clamp(18px,2.6vw,28px) Fredoka,sans-serif;color:#fff;animation:shUp 5.6s ease forwards}
+#shout .sh3:empty{display:none}
+#shout .shTap{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));z-index:2;text-align:center;font:600 15px Fredoka,sans-serif;color:rgba(255,255,255,.5)}
+#shBeams{position:absolute;inset:0;z-index:1;pointer-events:none}
+#shBeams i{position:absolute;top:-30%;width:24vw;height:150%;transform-origin:top center;filter:blur(14px);mix-blend-mode:screen;opacity:.55}
+#shBeams i:nth-child(1){left:2%;background:linear-gradient(var(--acc),transparent 75%);animation:shSweep 2.2s ease-in-out infinite alternate}
+#shBeams i:nth-child(2){left:38%;background:linear-gradient(var(--gold),transparent 75%);animation:shSweep 1.8s ease-in-out infinite alternate-reverse}
+#shBeams i:nth-child(3){left:74%;background:linear-gradient(var(--mint),transparent 75%);animation:shSweep 2.4s ease-in-out infinite alternate}
+#shBeams b{position:absolute;left:50%;top:48%;width:min(70vw,720px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:3px solid var(--gold);animation:shRing 1.4s ease-out infinite}
+#shBeams b:nth-of-type(2){animation-delay:.7s;border-color:var(--acc)}
+@keyframes shSweep{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes shRing{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
+@keyframes shMic{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(14deg) translateY(-10px)}}
+@keyframes shBeat{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes shPop{0%{transform:scale(.15) rotate(-10deg);opacity:0}9%{transform:scale(1.12) rotate(2deg);opacity:1}15%{transform:scale(1) rotate(0)}88%{transform:scale(1);opacity:1}100%{transform:scale(1.3);opacity:0}}
+@keyframes shUp{0%,12%{opacity:0;transform:translateY(20px)}22%,88%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes shFade{0%{opacity:0}5%,90%{opacity:1}100%{opacity:0}}
+#shStars{z-index:3}
 </style>
 
 <script type="text/plain" id="mimicaSrc"><!DOCTYPE html>
@@ -1456,16 +1481,29 @@ function renderHint(t,shown){
 }
 function shout(name){
   const o=$('#shout');o.hidden=true;void o.offsetWidth;
-  $('#sh1').textContent=rnd(['Solta a voz,','O palco é seu,','É com você,','Brilha muito,','Arrasa,']);
+  $('#sh1').textContent=rnd(['Solta a voz,','O palco é seu,','É com você,','Brilha muito,','Arrasa,','Agora é a sua vez,','Faz a festa,']);
   $('#sh2').textContent=name+'!';
-  const em=['✨','⭐','🌟','💫','🎤','🎶'];let h='';
-  for(let k=0;k<34;k++){const a=Math.random()*Math.PI*2,dist=180+Math.random()*420;h+=`<span style="--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist*.7}px;--r:${(Math.random()-.5)*360}deg;--sz:${18+Math.random()*30}px;--d:${1.1+Math.random()*.9}s;--dl:${.15+Math.random()*.5}s">${em[k%em.length]}</span>`}
+  const t=cur();$('#sh3').textContent=t&&t.song?'🎵 '+t.song:'';
+  const em=['✨','⭐','🌟','💫','🎤','🎶','🎉','💖'];let h='';
+  for(let k=0;k<60;k++){const a=Math.random()*Math.PI*2,dist=200+Math.random()*520,wave=k<30?0:1.9;h+=`<span style="--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist*.7}px;--r:${(Math.random()-.5)*360}deg;--sz:${20+Math.random()*34}px;--d:${1.3+Math.random()*1.1}s;--dl:${wave+.1+Math.random()*.6}s">${em[k%em.length]}</span>`}
   $('#shStars').innerHTML=h;
-  o.hidden=false;sparkle();applause(1.6,.6);confetti(60);
-  clearTimeout(o._t);o._t=setTimeout(()=>{o.hidden=true;$('#shStars').innerHTML=''},2900);
+  o.hidden=false;sparkle();confetti(90);
+  clearTimeout(o._c);o._c=setTimeout(()=>{if(!o.hidden){confetti(70);sparkle()}},1900);
+  clearTimeout(o._d);o._d=setTimeout(()=>{if(!o.hidden)confetti(50)},3600);
+  const close=()=>{o.hidden=true;$('#shStars').innerHTML='';clearTimeout(o._t);clearTimeout(o._c);clearTimeout(o._d)};
+  o.onclick=close;
+  clearTimeout(o._t);o._t=setTimeout(close,5600);
 }
+function ytCmd(func,args){const f=$('#player iframe');try{f&&f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}}
+let ytState=-1;
+addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data;if(d&&d.info&&typeof d.info.playerState==='number')ytState=d.info.playerState;if(d&&d.event==='onStateChange')ytState=d.info}catch(x){}});
+function ytListen(){const f=$('#player iframe');if(!f)return;const go=()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'mim'}),'*')}catch(e){}};f.addEventListener('load',()=>{go();setTimeout(go,600)});go()}
+/* começa já no toque (o iPad só deixa tocar com som dentro do toque); se não pegar, tenta mudo e depois tira o mudo */
+function startPlayback(){ytState=-1;ytCmd('unMute');ytCmd('playVideo');
+  setTimeout(()=>{if(ytState===1||ytState===3)return;ytCmd('mute');ytCmd('playVideo');setTimeout(()=>{ytCmd('unMute');ytCmd('setVolume',[100])},700);
+    setTimeout(()=>{if(ytState!==1&&ytState!==3)toast('Se o vídeo não começou, toque nele uma vez ▶')},2600)},1400)}
 function playVideo(){const f=$('#player iframe');try{f&&f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}
-$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}t.started=true;save();render();shout(label(t));sndStart();setTimeout(playVideo,S.cfg.sound?1300:0)};
+$('#startBtn').onclick=()=>{ac();const t=cur();if(!t)return;if(t.started){const f=$('#player iframe');try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*')}catch(e){}}startPlayback();t.started=true;save();render();shout(label(t));sndStart()};
 function firstRun(){if(S.game==='mimica')openGame('mimica');if(!S.seenHelp2){S.seenHelp2=true;save();$('#helpO').hidden=false}}
 function openGame(g){
   if(g==='mimica'){
@@ -1597,7 +1635,7 @@ let loadedVid='';
 function loadVideo(id){
   if(!id)return;loadedVid=id;
   $('#player').querySelector('iframe')?.remove();$('#empty').hidden=true;$('#results').hidden=true;
-  $('#player').insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de karaokê"></iframe>`);
+  $('#player').insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de karaokê"></iframe>`);ytListen();
 }
 function syncVideo(){const t=cur();if(t&&t.vid&&(t.revealed||!S.cfg.wheel)&&t.vid!==loadedVid)loadVideo(t.vid)}
 function setCurSong(x){const t=cur();if(t){t.song=cleanTitle(x.title);t.vid=x.id;t.started=false;save()}loadVideo(x.id);render()}
