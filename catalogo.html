@@ -68,7 +68,7 @@ button,input{font:inherit}button{cursor:pointer}
 </head><body>
 <div class="wrap">
   <div class="top"><img src="icon.png" alt="" onerror="this.remove()"><h1>Catálogo do Videokê<small>Resenha · ache a música e peça pelo número</small></h1></div>
-  <div class="tabs" id="tabs"><button data-t="p" class="on">🎛️ Palco</button><button data-t="f">📋 Fila</button><button data-t="m">🎵 Músicas</button><button data-t="a">⚙️ Mais</button></div>
+  <div class="tabs" id="tabs"><button data-t="m" class="on">🎵 Músicas</button><button data-t="p">🎛️ Palco</button><button data-t="f">📋 Fila</button><button data-t="a">⚙️ Mais</button></div>
   <div id="ctl"></div>
   <div id="root"></div>
 </div>
@@ -182,8 +182,8 @@ $('#sCp').onclick=async()=>{try{await navigator.clipboard.writeText(picked.c);$(
 /* ---------- controle: espelha o iPad e manda os toques ---------- */
 const FC=H.get('c')||'',DONO=PEDE&&/^[A-Za-z0-9_-]{8,}$/.test(FC);
 if(DONO){
-  document.title='Controle · Resenha';document.body.classList.add('dono','ctlA');$('.top h1').firstChild.textContent='Controle da festa';$('.top small').textContent='O que você tocar aqui acontece no iPad';
-  let E=null,on=false,aba='p',ant='',pega=false,mexe=0;const C=$('#ctl'),x=vkEsc;
+  document.title='Resenha';document.body.classList.add('dono');const topo=t=>{$('.top h1').firstChild.textContent=t==='m'?'Peça sua música':'Controle da festa';$('.top small').textContent=t==='m'?'Toque em Pedir ou controle a festa nas abas':'O que você tocar aqui acontece no iPad, pra todo mundo'};topo('m');
+  let E=null,on=false,aba='m',ant='',pega=false,mexe=0;const C=$('#ctl'),x=vkEsc;
   const pede=async o=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),9000);try{const r=await fetch('https://'+FH+':8443/controle',{method:'POST',body:JSON.stringify({x:FC,...o}),signal:c.signal});return await r.json()}finally{clearTimeout(to)}};
   let av='';
   const ver=async()=>{if(pega)return;pega=true;try{const d=await pede({a:'ver'});if(d.ok){E=d.e;on=d.on;av=''}else av=d.msg}catch(e){av='Sem contato com o Mac. Confira a internet e o programa de vídeos.'}pega=false;pinta()};
@@ -208,7 +208,7 @@ if(DONO){
       h+=`<div class="ct">RANKING DA NOITE</div><div class="cc" style="padding:6px 18px">${(E.rk||[]).length?E.rk.map((q,i)=>`<div class="cl"><span><b>${['🥇','🥈','🥉'][i]||i+1+'º'} ${x(q[0])}</b></span><b>${q[1]}</b></div>`).join(''):'<p style="margin:10px 0">Ninguém cantou ainda.</p>'}</div><div class="cb d2">${bt('podio','🏆 Mostrar pódio')}${bt('menu','← Voltar ao menu')}</div>`}}
     if(h!==ant){ant=h;const y=C.scrollTop;C.innerHTML=h;C.scrollTop=y}
     const v=$('#sVez');v.hidden=!(E&&E.vez);if(E&&E.vez)v.textContent='🎯 Pôr pra '+E.vez+' (é a vez)'};
-  const vai=t=>{aba=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.body.classList.toggle('ctlA',t!=='m');ant='';C.scrollTop=0;pinta()};
+  const vai=t=>{aba=t;topo(t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.body.classList.toggle('ctlA',t!=='m');ant='';C.scrollTop=0;pinta()};
   $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)vai(b.dataset.t)};
   C.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='musicas'){vai('m');return}if(b.dataset.a==='limpa')vai('p');if(b.dataset.a==='podio')vai('p');manda(b.dataset.a,b)});
   C.addEventListener('input',e=>{if(e.target.id==='cVol')mexe=Date.now()+4000});C.addEventListener('change',e=>{if(e.target.id==='cVol'){mexe=0;manda('vol:'+e.target.value)}});
