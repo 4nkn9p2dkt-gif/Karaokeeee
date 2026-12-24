@@ -26,6 +26,7 @@ button,input{font:inherit}button{cursor:pointer}
 .sheet p{margin:14px 0;color:var(--dim);font-size:14px}
 .sheet .row{display:flex;gap:10px}.sheet button{flex:1;min-height:50px;border-radius:14px;border:0;font-weight:800}
 .sheet .cp{background:var(--mint);color:#081018}.sheet .x{background:rgba(255,255,255,.1);color:var(--ink)}
+.pede .catRow span{flex:1}.pede .catRow::after{content:'🎤 Pedir';flex:none;margin-left:auto;padding:8px 14px;border-radius:99px;background:var(--mint);color:#081018;font-weight:800;font-size:14px;white-space:nowrap}
 .sheet form{display:grid;gap:10px;margin:16px 0 10px}.sheet form[hidden]{display:none}.sheet input{min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:0 16px;font-size:17px;text-align:center}.sheet.ped .n{font-size:52px}.sheet button:disabled{opacity:.5}
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}.shade.on{opacity:1;pointer-events:auto}
 </style>
@@ -133,7 +134,7 @@ const H=new URLSearchParams(location.hash.slice(1)),FH=H.get('p')||'',FK=H.get('
 const PEDE=/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(FH)&&!!FK;
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let ap=get('resenha_ap');if(!ap){ap=Math.random().toString(36).slice(2)+Date.now().toString(36);set('resenha_ap',ap)}
-if(PEDE){$('.top small').textContent='Escolha a música e entre na fila';$('#sCp').hidden=true;$('#sName').value=get('resenha_nome')}
+if(PEDE){document.body.classList.add('pede');$('.top h1').firstChild.textContent='Peça sua música';$('.top small').textContent='Busque, toque em Pedir e coloque seu nome';$('#sCp').hidden=true;$('#sName').value=get('resenha_nome')}
 function close(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on');$('#sName').blur()}
 catMount($('#root'),{onPick:r=>{picked=r;$('#sN').textContent=r.c;$('#sT').textContent=r.t;$('#sA').textContent=r.a;$('#sCp').textContent='Copiar número';
   if(PEDE){$('#sheet').classList.add('ped');$('#sF').hidden=false;$('#sGo').disabled=false;$('#sP').textContent='Coloque seu nome e ela entra na fila.'}
