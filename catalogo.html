@@ -216,6 +216,7 @@ if(DONO){
     if(E&&aba==='a'){if(E.v!=='karaoke')h+='<div class="cc"><p>Abra o karaokê no iPad pra mexer aqui.</p></div>';else{
       h+=`<div class="ct">DIVERSÃO</div><div class="cc" style="padding:6px 18px">${[['wheel','Roleta animada'],['theme','Temas na roleta'],['ch','Desafio surpresa'],['clap','Nota pelo barulho'],['sound','Sons de festa']].map(q=>`<div class="cl"><span><b>${q[1]}</b></span><button class="tg${E.c[q[0]]?' on':''}" data-a="cfg:${q[0]}">${E.c[q[0]]?'Sim':'Não'}</button></div>`).join('')}
         <div class="cl"><span><b>Volume dos sons de festa</b><input type="range" id="cVol" min="0" max="100" step="5" value="${E.vol}" aria-label="Volume dos sons de festa"></span></div></div>`;
+      if(E.us)h+=`<div class="ct">VISUAL DO IPAD</div><div class="cb d2">${E.us.map(q=>bt('ui:'+q[0],q[1],E.ui===q[0]?'on':'')).join('')}</div>`;
       h+=`<div class="ct">RANKING DA NOITE</div><div class="cc" style="padding:6px 18px">${(E.rk||[]).length?E.rk.map((q,i)=>`<div class="cl"><span><b>${['🥇','🥈','🥉'][i]||i+1+'º'} ${x(q[0])}</b></span><b>${q[1]}</b></div>`).join(''):'<p style="margin:10px 0">Ninguém cantou ainda.</p>'}</div><div class="cb d2">${bt('podio','🏆 Mostrar pódio')}${bt('menu','← Voltar ao menu')}</div>`}}
     if(h!==ant){ant=h;const y=C.scrollTop;C.innerHTML=h;C.scrollTop=y}
     const v=$('#sVez');v.hidden=!(E&&E.vez);if(E&&E.vez)v.textContent='🎯 Pôr pra '+E.vez+' (é a vez)'};
