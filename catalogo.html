@@ -51,6 +51,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .pede[data-t=mus] #vez,.pede[data-t=ctl] #vez,.pede[data-t=quem] #vez,body:not(.pede) #vez{display:none}.pede[data-t=mus] #vez.eu,.pede[data-t=mus] #vez.px{display:block;margin-bottom:12px;padding:10px 16px}.pede[data-t=mus] #vez.eu b{font-size:22px}
 .sheet .big{margin:12px 0 10px}.desP{margin-top:10px;padding:10px 14px;border-radius:14px;background:#ffd60a;color:#160a2e;font-size:20px;font-weight:800;line-height:1.2;text-align:center}.desP b,.vez .desP b{display:block;color:#160a2e;font-size:13px;letter-spacing:.05em}.desP.tm{background:#2ee6d6;font-size:17px}.sheet .dd{margin-top:14px}.sheet .dd[hidden]{display:none}.sheet .ddB{min-height:58px;font-size:18px}.sheet .ddB small{display:block;color:var(--dim);font-size:13px;font-weight:600}.sheet .ddL{max-height:32vh}.sheet .ddL button{min-height:50px;font-size:18px;flex:none}.sheet #dqN,.sheet #dpN{width:100%;min-height:54px;margin-top:10px;border:2px solid var(--gold);font-weight:700}.sheet .duB{display:block;width:100%;min-height:46px;margin-top:10px;border:2px dashed color-mix(in srgb,var(--mint) 60%,transparent);border-radius:14px;background:none;color:#fff;font:700 16px inherit;font-family:inherit}.sheet .duB[hidden]{display:none}.sheet{max-height:94dvh;overflow-y:auto}.sheet #dpN[hidden],.sheet #dqN[hidden]{display:none}.sheet.ped .n{display:none}.sheet.ped .t{font-size:27px;line-height:1.15;margin-top:4px}.sheet.ped .a{font-size:17px}#sOk{font-size:54px;line-height:1}#sOk[hidden],.sheet .big[hidden],.sheet .cp[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.vez.eu{animation:none}}
+#acO{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg);overflow-y:auto;text-align:center}#acO[hidden]{display:none}
+.acN{font-size:26px;line-height:1.15;font-weight:800;color:var(--ink)}.acC{padding:22px 18px;border-radius:24px;background:#ffd60a;color:#160a2e;animation:acP 1.4s ease-in-out infinite}.acC b{display:block;font-size:18px;letter-spacing:.05em}.acC p{margin:8px 0 12px;font-size:36px;font-weight:800;line-height:1.08;color:#160a2e;text-wrap:balance;overflow-wrap:anywhere}.acC i{display:inline-block;padding:4px 16px;border-radius:99px;background:#160a2e;color:#ffd60a;font-style:normal;font-weight:800;font-size:16px}
+.acC.tm{background:#2ee6d6;animation:none;padding:16px}.acC.tm p{font-size:24px}.acC.tm i{color:#2ee6d6}#acO .big{min-height:72px;font-size:24px;width:100%}#acO .tb{align-self:center}
+@keyframes acP{50%{transform:scale(1.025)}}@media (prefers-reduced-motion:reduce){.acC{animation:none}}
 /* controle do dono da festa */
 .tabs{display:none;gap:6px;background:rgba(255,255,255,.07);border-radius:18px;padding:5px;margin-bottom:12px}.tabs button{flex:1;min-height:46px;border:0;border-radius:14px;background:none;color:var(--dim);font-weight:800;font-size:14px;white-space:nowrap;padding:0 2px}.tabs button.on{background:var(--gold);color:#1c0f3e}
 #ctl{display:none;flex:1;min-height:0;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -89,6 +93,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div class="wrap">
   <div class="top"><button class="tb" id="bIni" hidden>‹ Início</button><img id="logo" src="icon.png" alt="" onerror="this.remove()"><h1 id="tit">Catálogo do Videokê<small>Resenha · ache a música e peça pelo número</small></h1><button class="tb" id="bCtl" hidden>🎛️ Controlar a festa</button></div>
   <button class="tb" id="bEu" hidden>Não é você? Trocar nome</button>
+  <div id="acO" role="dialog" aria-modal="true" aria-label="Seu desafio" hidden></div>
   <button type="button" class="vez" id="vez" aria-live="polite"></button>
   <div class="tela" id="tQuem"><div class="em">👋</div><h2>Oi! Quem é você?</h2><p>Só precisa dizer uma vez.</p>
     <div class="dd" id="dd" hidden><button type="button" class="ddB" id="ddB" aria-haspopup="listbox" aria-expanded="false"><span>Escolha seu nome</span><svg viewBox="0 0 12 8" fill="none" stroke="#2ee6d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.500l5 5 5-5"/></svg></button><ul class="ddL" id="ddL" role="listbox" hidden></ul></div>
@@ -225,6 +230,14 @@ function minha(){ /* 0 = no palco, 1 = depois de quem está agora… */
   if(!E||E.v!=='karaoke')return null;if(souEu(E.cn))return{p:0,s:E.cs||'',ini:E.ini};
   const i=(E.px||[]).findIndex(q=>souEu(q[3]));return i<0?null:{p:i+1,s:E.px[i][1]}}
 const desH=()=>(E&&E.dc?`<div class="desP"><b>🚨 DESAFIO · +10</b>${x(E.dc)}</div>`:'')+(E&&E.dt?`<div class="desP tm"><b>🎯 TEMA · +5</b>${x(E.dt)}</div>`:'');
+/* desafio esperando o aceite: ocupa a tela de quem está na vez, sem precisar abrir o controle */
+let acOk='';
+function pintaAc(){
+  const o=$('#acO'),m=minha(),ab=!!(PEDE&&DONO&&EU&&E&&on&&!av&&E.ac&&E.ac!==acOk&&m&&m.p===0&&tela!=='ctl'&&tela!=='quem');
+  if(!ab){o.hidden=true;if(!E||!E.ac)acOk='';return}
+  const h=`<b class="acN">${x(EU)}, ${E.dc?'seu desafio chegou!':'seu tema chegou!'}</b>${E.dc?`<div class="acC"><b>🚨 DESAFIO 🚨</b><p>${x(E.dc)}</p><i>Vale +10 pontos</i></div>`:''}${E.dt?`<div class="acC tm"><b>🎯 TEMA DA VEZ</b><p>${x(E.dt)}</p><i>Vale +5 pontos</i></div>`:''}<button type="button" class="big" id="acB">${x(E.at||'Desafio aceito! 🎤')}</button><button type="button" class="tb" id="acX">Agora não</button>`;
+  if(o.dataset.h!==h){o.dataset.h=h;o.innerHTML=h}
+  if(o.hidden){o.hidden=false;vibra([200,100,200])}}
 function pintaVez(){
   const v=$('#vez');if(!PEDE)return;v.style.display=DONO?'':'none';if(!DONO||!EU)return;
   const m=minha(),c=E&&E.v==='karaoke'&&Array.isArray(E.cn)?E.cn.join(' e '):'';let k='',t='',s='';
@@ -235,12 +248,16 @@ function pintaVez(){
   else if(m){k=m.p===1?'px':'fi';t=m.p===1?'Você é a próxima pessoa!':'Faltam '+m.p+' pra sua vez';s=m.s||'Sem música ainda'}
   else if(espera&&Date.now()-espera<15000){k='fi';t='Entrando na fila…'}
   else{t=c?'Agora: '+c:'Ninguém no palco';s='Escolha uma música pra entrar na fila'}
-  v.className='vez '+k;const h=`<b>${x(t)}</b>${s?`<small>${x(s)}</small>`:''}${m&&m.p===0?desH():''}`;if(v.innerHTML!==h)v.innerHTML=h;
+  v.className='vez '+k;const h=`<b>${x(t)}</b>${s?`<small>${x(s)}</small>`:''}${c&&!av&&on?desH():''}`;pintaAc();if(v.innerHTML!==h)v.innerHTML=h;
   if(k==='eu'&&vz!=='eu')vibra([200,100,200,100,300]);if(k==='px'&&vz&&vz!=='px')vibra(120);vz=k;document.title=k==='eu'?'🎤 É A SUA VEZ!':'Resenha';
   if(m)espera=null;
   const L=E&&E.v==='karaoke'?(E.px||[]).filter(q=>souEu(q[3])):[],M=$('#mus2'),mh=L.length?`<div class="ct">SUAS MÚSICAS NA FILA</div><div class="cc" style="padding:6px 16px">${L.map(q=>`<div class="cl"><span><b>${x(q[1]||'Sem música ainda')}</b>${q[3].length>1?`<small>${x(q[0])}</small>`:''}</span><button data-tira="${x(q[2])}">${tirar===q[2]?'Tirar?':'✕'}</button></div>`).join('')}</div>`:'';if(M.dataset.h!==mh){M.dataset.h=mh;M.innerHTML=mh}}
 let tirar='';
 $('#mus2').onclick=e=>{const b=e.target.closest('[data-tira]');if(!b)return;const id=b.dataset.tira;if(tirar!==id){tirar=id;pintaVez();setTimeout(()=>{if(tirar===id){tirar='';pintaVez()}},3500);return}tirar='';b.disabled=true;manda('tira:'+id)};
+$('#acO').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=E&&E.ac;
+  if(b.id==='acX'){acOk=id;pintaAc();return}
+  /* confere antes de enviar: alguém pode ter aceitado no iPad e a vez já ser outra */
+  b.disabled=true;await ver();if(E&&E.ac===id&&!av){await manda('wGo');if(!av)acOk=id}if($('#acB'))$('#acB').disabled=false;pintaVez()};
 $('#vez').onclick=()=>{const m=minha();if(m&&m.p===0&&!m.ini&&!m.s)musicas('')};
 
 /* ---- músicas ---- */
