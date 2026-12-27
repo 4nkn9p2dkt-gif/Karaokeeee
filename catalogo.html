@@ -22,7 +22,7 @@ button,input{font:inherit;border-radius:0}button{cursor:pointer;touch-action:man
 .top h1{flex:1;min-width:0;margin:0;font:800 34px/1 var(--bs);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:.14em}
 .top h1 small{display:block;margin-top:3px;font:500 14px/1.25 var(--ou);text-transform:none;white-space:normal;color:rgba(255,246,230,.78)}
 .tb{flex:none;min-height:46px;padding:0 17px;border-radius:99px;background:rgba(255,246,230,.15);color:#fff6e6;font-weight:600;font-size:16px;white-space:nowrap}#bCtl{background:#fff6e6;color:var(--tin)}
-#bEu{align-self:stretch;min-height:40px;margin:0;padding:0 18px 10px;border-radius:0;background:var(--esc);color:rgba(255,246,230,.86);text-align:left;font-size:15px;text-decoration:underline;text-underline-offset:4px;box-shadow:-100vw 0 0 var(--esc),100vw 0 0 var(--esc);clip-path:inset(0 -100vw)}
+.fxT{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 12px;background:var(--esc);box-shadow:-100vw 0 0 var(--esc),100vw 0 0 var(--esc);clip-path:inset(0 -100vw)}#bEu,#bSom{min-height:40px;padding:0;border-radius:0;background:none;color:rgba(255,246,230,.88);font-size:15px;text-decoration:underline;text-underline-offset:4px;white-space:normal;text-align:left}#bSom{text-align:right}
 /* telas */
 .tela{display:none;flex:1;min-height:0;overflow-y:auto}
 .pede #root,.pede .tabs,.pede #ctl{display:none}.pede[data-t=mus] #root{display:flex}.pede[data-t=ctl] .tabs{display:flex}.pede[data-t=ctl] #ctl{display:block}.pede[data-t=ini] #tIni,.pede[data-t=quem] #tQuem{display:flex;flex-direction:column}
@@ -108,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--k4);outline-off
 </head><body>
 <div class="wrap">
   <div class="top"><button class="tb" id="bIni" hidden>‹ Início</button><img id="logo" src="icon.png" alt="" onerror="this.remove()"><h1 id="tit">Catálogo do Videokê<small>Resenha · ache a música e peça pelo número</small></h1><button class="tb" id="bCtl" hidden>Controlar a festa</button></div>
-  <button class="tb" id="bEu" hidden>Não é você? Trocar nome</button>
+  <div class="fxT" id="fxT" hidden><button class="tb" id="bEu">Não é você? Trocar nome</button><button class="tb" id="bSom" aria-pressed="true"></button></div>
   <div id="acO" role="dialog" aria-modal="true" aria-label="Seu desafio" hidden></div>
   <button type="button" class="vez" id="vez" aria-live="polite"></button>
   <div class="tela" id="tQuem"><h2>Quem é você?</h2><p>Só precisa dizer uma vez.</p>
@@ -203,13 +203,13 @@ const H=new URLSearchParams(location.hash.slice(1)),FH=H.get('p')||'',FK=H.get('
 const PEDE=/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(FH)&&!!FK,DONO=PEDE&&/^[A-Za-z0-9_-]{8,}$/.test(FC);
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let ap=get('resenha_ap');if(!ap){ap=Math.random().toString(36).slice(2)+Date.now().toString(36);set('resenha_ap',ap)}
-const nm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(),x=vkEsc,lp=t=>String(t).replace(/^[^\p{L}\p{N}]+/u,'').replace(/[^\p{L}\p{N}!?.)…]+$/u,''),vibra=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const nm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(),x=vkEsc,lp=t=>String(t).replace(/^[^\p{L}\p{N}]+/u,'').replace(/[^\p{L}\p{N}!?.)…]+$/u,''),vibra=n=>{try{navigator.vibrate&&(n===0||get('resenha_som')!=='0'||n<60)&&navigator.vibrate(n)}catch(e){}};
 const manda1=async(path,o,ms)=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);try{const r=await fetch('https://'+FH+':8443'+path,{method:'POST',body:JSON.stringify(o),signal:c.signal});return await r.json()}finally{clearTimeout(to)}};
 let EU=get('resenha_festa')===FK?get('resenha_nome'):'',E=null,on=false,av='',espera=null;
 
 /* ---- telas ---- */
 function ir(t){tela=t;if(!PEDE)return;document.body.dataset.t=t;
-  $('#bIni').hidden=t==='ini'||t==='quem';$('#bCtl').hidden=!(DONO&&t==='ini');$('#bEu').hidden=t!=='ini';$('#logo')&&($('#logo').style.display='none');
+  $('#bIni').hidden=t==='ini'||t==='quem';$('#bCtl').hidden=!(DONO&&t==='ini');$('#fxT').hidden=t!=='ini';$('#bSom').hidden=!DONO;$('#logo')&&($('#logo').style.display='none');
   $('#tit').textContent=t==='ini'?'Oi, '+EU:t==='ctl'?'Controle da festa':modo==='vez'?'Pra '+(E&&E.vez||'quem está na vez'):modo==='con'?'Mais conhecidas':'Buscar música';
   if(t==='quem')abreQuem();ant='';pinta();pintaVez()}
 
@@ -235,6 +235,23 @@ let palA='';
 function veste(p){if(!Array.isArray(p)||p.length!==16||p.some(v=>!/^#[0-9a-f]{3,6}$/i.test(v)))return;const j=JSON.stringify(p);if(j===palA)return;palA=j;set('resenha_fx',j);
   const r=document.documentElement.style;for(let i=0;i<8;i++){r.setProperty('--k'+i,p[i*2]);r.setProperty('--t'+i,p[i*2+1])}}
 if(DONO)try{veste(JSON.parse(localStorage.getItem('resenha_fx')||'null'))}catch(e){}
+
+/* ---- aviso da vez: vibra (Android) e toca um sininho (no iPhone o navegador não deixa vibrar) ---- */
+const PODEV='vibrate' in navigator&&!/iP(hone|ad|od)/.test(navigator.userAgent);let som=get('resenha_som')!=='0',sino=null,sino1=null,chT=0,chN=0,trava=null,querT=false;
+const wav=N=>{const sr=16000,d=N.length*.17+.75,n=Math.floor(sr*d),b=new DataView(new ArrayBuffer(44+n*2)),s=(p,t)=>{for(let i=0;i<t.length;i++)b.setUint8(p+i,t.charCodeAt(i))};
+  s(0,'RIFF');b.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){let v=0;N.forEach((f,k)=>{const t=i/sr-k*.17;if(t>0)v+=(Math.sin(6.2832*f*t)+.35*Math.sin(12.566*f*t))*Math.exp(-t*6)*Math.min(1,t*300)});b.setInt16(44+i*2,Math.max(-1,Math.min(1,v*.6))*32000,true)}
+  return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))};
+/* o navegador só deixa tocar sozinho depois de um toque na tela: prepara no primeiro */
+const prepara=()=>{if(sino||!DONO)return;sino=new Audio(wav([659,784,988,1319]));sino1=new Audio(wav([784,988]));for(const a of[sino,sino1]){a.muted=true;const p=a.play();p&&p.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}};
+const toca=q=>{const a=q?sino1:sino;if(!som||!a)return;try{a.muted=false;a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch(e){}};
+const calma=()=>{if(!chT)return;clearInterval(chT);chT=0;vibra(0)};
+const chama=()=>{calma();chN=0;const f=()=>{if(++chN>6)return calma();vibra([500,180,500,180,900]);toca(0)};f();chT=setInterval(f,4000)};
+/* enquanto a pessoa está na fila, a tela não apaga: apagada, o aviso não chega */
+const acorda=async on=>{querT=on;if(!('wakeLock' in navigator))return;try{if(on&&!trava&&!document.hidden){trava=1;const l=await navigator.wakeLock.request('screen');trava=l;l.addEventListener('release',()=>{if(trava===l)trava=null});if(!querT){l.release()}}else if(!on&&trava&&trava!==1){trava.release();trava=null}}catch(e){trava=null}};
+const pSom=()=>{$('#bSom').textContent=(PODEV?'Vibrar e tocar: ':'Tocar na minha vez: ')+(som?'sim':'não');$('#bSom').setAttribute('aria-pressed',som)};pSom();
+$('#bSom').onclick=()=>{som=!som;set('resenha_som',som?'1':'0');pSom();if(som){prepara();setTimeout(()=>{toca(1);vibra([250,120,250])},80)}};
+document.addEventListener('pointerup',prepara);document.addEventListener('touchend',prepara,{passive:true});document.addEventListener('pointerdown',()=>{if(chN>0)calma()});
 
 /* ---- sua vez ---- */
 let vz='';
@@ -268,7 +285,7 @@ function pintaVez(){
   else if(espera&&Date.now()-espera<15000){k='fi';t='Entrando na fila…'}
   else{t=c?'Agora: '+c:'Ninguém no palco';s='Escolha uma música pra entrar na fila'}
   v.className='vez '+k;const h=`<b>${x(t)}</b>${s?`<small>${x(s)}</small>`:''}${c&&!av&&on?desH():''}`;pintaAc();if(v.innerHTML!==h)v.innerHTML=h;
-  if(k==='eu'&&vz!=='eu')vibra([200,100,200,100,300]);if(k==='px'&&vz&&vz!=='px')vibra(120);vz=k;document.title=k==='eu'?'É A SUA VEZ!':'Resenha';
+  if(k==='eu'&&vz!=='eu')chama();if(k!=='eu')calma();if(k==='px'&&vz&&vz!=='px'){vibra([250,120,250]);toca(1)}acorda(!!m);vz=k;document.title=k==='eu'?'É A SUA VEZ!':'Resenha';
   if(m)espera=null;
   const L=E&&E.v==='karaoke'?(E.px||[]).filter(q=>souEu(q[3])):[],M=$('#mus2'),mh=L.length?`<div class="ct">Suas músicas na fila</div><div class="cc">${L.map(q=>`<div class="cl"><span><b>${x(q[1]||'Sem música ainda')}</b>${q[3].length>1?`<small>${x(q[0])}</small>`:''}</span><button data-tira="${x(q[2])}">${tirar===q[2]?'Tirar?':'✕'}</button></div>`).join('')}</div>`:'';if(M.dataset.h!==mh){M.dataset.h=mh;M.innerHTML=mh}}
 let tirar='';
@@ -364,6 +381,6 @@ C.addEventListener('input',e=>{if(e.target.id==='cVol')mexe=Date.now()+4000});C.
 $('#bCtl').onclick=()=>{ir('ctl');vai('p')};
 if(PEDE){document.body.classList.add('pede');document.title='Resenha';ir(EU?'ini':'quem');
   if(DONO){setInterval(()=>{if(!document.hidden&&Date.now()-ultVer>(tela==='ctl'?1100:1800))ver()},400);ver()}
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){ver();if(tela==='quem')quem()}})}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){ver();acorda(querT);if(tela==='quem')quem()}})}
 </script>
 </body></html>
