@@ -303,6 +303,7 @@ function pintaMeu(m){
   if(nu){const B=E.b||[],g=i=>B.find(q=>q[0]===i),b=(a,t,cl='')=>{ch+=a+t+'|';return `<button type="button" data-m="${a}" class="${cl}">${x(lp(t))}</button>`},pl=()=>g('skip')?b('skip',pulo?'Toque de novo pra pular':'Pular a vez',pulo?'cf':''):'';
     if(E.w){const q=B[0];h=!q?'':nt?b(q[0],q[1],'pr'):`<div class="mS">${b(q[0],q[1])}</div>`}
     else if(!m.s)h=`<div class="mS">${pl()}</div>`;
+    else if(E.se){ch='se|';h='<button type="button" class="pr" disabled>Já vai começar</button>'}
     else if(!m.ini)h=(g('mainBtn')?b('mainBtn',g('mainBtn')[1],'pr'):'')+`<div class="mS">${b('troca','Trocar música')}${pl()}</div>`;
     else{const pz=E.p===0||E.p===1;h=(pz?b('pausa',E.p?'Continuar':'Pausar','pr'):g('mainBtn')?b('mainBtn',g('mainBtn')[1],'pr'):'')+`<div class="mS">${pz&&g('mainBtn')?b('mainBtn',g('mainBtn')[1]):''}${g('altBtn')?b('altBtn',g('altBtn')[1]):''}${pl()}${b('outra','Pedir outra pra depois')}</div>`}}
   if(o.dataset.h!==h){o.dataset.h=h;o.innerHTML=h;if(o.dataset.c!==ch){o.dataset.c=ch;if(!pulo)meuT=Date.now()}}
