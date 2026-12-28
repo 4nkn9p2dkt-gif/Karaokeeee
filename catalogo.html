@@ -416,7 +416,7 @@ const pinta=()=>{
 };
 const vai=t=>{aba=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));ant='';C.scrollTop=0;pinta()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)vai(b.dataset.t)};
-C.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='musicas'){musicas(E&&E.vez?'vez':'',true);return}if(b.dataset.a==='limpa'||b.dataset.a==='podio')vai('p');manda(b.dataset.a,b)});
+C.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='musicas'){musicas(E&&E.vez?'vez':'',true);return}if(['limpa','podio','menu'].includes(b.dataset.a))vai('p');manda(b.dataset.a,b)});
 C.addEventListener('input',e=>{if(e.target.id==='cVol')mexe=Date.now()+4000});C.addEventListener('change',e=>{if(e.target.id==='cVol'){mexe=0;manda('vol:'+e.target.value)}});
 $('#bCtl').onclick=()=>{ir('ctl');vai('p')};
 if(PEDE){document.body.classList.add('pede');document.title='Resenha';ir(EU?'ini':'quem');
